@@ -124,9 +124,13 @@ button:focus-visible { outline: 2px solid #fff6c9; outline-offset: 3px; }
 }
 .channel.amber { --channel: var(--amber); --channel-background: #4d2e35; --channel-hover: #603942; }
 .channel.cyan { --channel: var(--cyan); --channel-background: #163f54; --channel-hover: #1c526c; border-style: dashed; }
-.channel:hover:not(:disabled), .channel:focus-visible:not(:disabled) { background: var(--channel-hover); }
-.channel:active:not(:disabled) { transform: translateY(1px); }
+.channel:hover:not([aria-disabled="true"]), .channel:focus-visible:not([aria-disabled="true"]) { background: var(--channel-hover); }
+.channel:active:not([aria-disabled="true"]) { transform: translateY(1px); }
 .channel:disabled { opacity: .58; }
+.channel[aria-disabled="true"]:not(:disabled) { cursor: wait; opacity: .72; }
+.broadcast-state { margin-left: auto; padding: 2px 4px; border: 1px solid currentColor; border-radius: 4px; white-space: nowrap; }
+.broadcast-state:empty { display: none; }
+.broadcast-state:not(:empty) + kbd { margin-left: 0; }
 .channel-title { display: flex; align-items: center; gap: 7px; color: var(--channel); font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
 .channel-title span { font-size: 11px; }
 kbd { display: inline-grid; place-items: center; height: 20px; min-width: 20px; border: 1px solid currentColor; border-radius: 4px; font: 700 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }

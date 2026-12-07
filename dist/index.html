@@ -133,9 +133,13 @@ button:focus-visible { outline: 2px solid #fff6c9; outline-offset: 3px; }
 }
 .channel.amber { --channel: var(--amber); --channel-background: #4d2e35; --channel-hover: #603942; }
 .channel.cyan { --channel: var(--cyan); --channel-background: #163f54; --channel-hover: #1c526c; border-style: dashed; }
-.channel:hover:not(:disabled), .channel:focus-visible:not(:disabled) { background: var(--channel-hover); }
-.channel:active:not(:disabled) { transform: translateY(1px); }
+.channel:hover:not([aria-disabled="true"]), .channel:focus-visible:not([aria-disabled="true"]) { background: var(--channel-hover); }
+.channel:active:not([aria-disabled="true"]) { transform: translateY(1px); }
 .channel:disabled { opacity: .58; }
+.channel[aria-disabled="true"]:not(:disabled) { cursor: wait; opacity: .72; }
+.broadcast-state { margin-left: auto; padding: 2px 4px; border: 1px solid currentColor; border-radius: 4px; white-space: nowrap; }
+.broadcast-state:empty { display: none; }
+.broadcast-state:not(:empty) + kbd { margin-left: 0; }
 .channel-title { display: flex; align-items: center; gap: 7px; color: var(--channel); font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
 .channel-title span { font-size: 11px; }
 kbd { display: inline-grid; place-items: center; height: 20px; min-width: 20px; border: 1px solid currentColor; border-radius: 4px; font: 700 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
@@ -254,11 +258,11 @@ dialog form { margin-top: 13px; }
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <div id="channels" class="channels">
         <button class="channel amber" data-channel="amber" type="button" aria-keyshortcuts="A">
-          <span class="channel-title"><span aria-hidden="true">▲</span> Amber <kbd>A</kbd></span>
+          <span class="channel-title"><span aria-hidden="true">▲</span> Amber <span class="broadcast-state" aria-hidden="true"></span><kbd>A</kbd></span>
           <span id="amber-preview" class="forecast"></span>
         </button>
         <button class="channel cyan" data-channel="cyan" type="button" aria-keyshortcuts="C">
-          <span class="channel-title"><span aria-hidden="true">●</span> Cyan <kbd>C</kbd></span>
+          <span class="channel-title"><span aria-hidden="true">●</span> Cyan <span class="broadcast-state" aria-hidden="true"></span><kbd>C</kbd></span>
           <span id="cyan-preview" class="forecast"></span>
         </button>
       </div>
@@ -313,9 +317,9 @@ const missions = [
       e: { amber: 's', cyan: 'b' },
     },
     packets: [
-      { name: 'Pip', start: 'w', goal: 'o' },
-      { name: 'Dot', start: 'e', goal: 'w' },
-      { name: 'Dash', start: 's', goal: 'b' },
+      { name: 'Pip', start: 'w', goal: 's' },
+      { name: 'Dot', start: 'e', goal: 'o' },
+      { name: 'Dash', start: 's', goal: 'w' },
     ],
   },
   {
@@ -578,8 +582,8 @@ function render() {
       item.append(packet, prediction);
       return item;
     }));
-    button.disabled = ended;
   });
+  setChannelAvailability(ended);
 
   setRoster();
   placeTokens();
@@ -587,6 +591,14 @@ function render() {
   byId('best').textContent = score ? `Best: ${score} beats · ${'★'.repeat(signalRating(mission(), score))}` :
     `Three stars in ${mission().par} beats`;
   paintBoard();
+}
+
+function setChannelAvailability(ended) {
+  channelButtons.forEach((button) => {
+    button.disabled = ended && !motion;
+    button.setAttribute('aria-disabled', String(Boolean(motion) || ended));
+    button.querySelector('.broadcast-state').textContent = motion?.channel === button.dataset.channel ? 'On air' : '';
+  });
 }
 
 function broadcastFeedback(chosenChannel, plan) {
@@ -622,16 +634,20 @@ function settle() {
   board.removeAttribute('data-pulse');
   paintBoard();
   const outcome = missionStatus(mission(), state);
+  setChannelAvailability(outcome !== 'active');
   if (outcome === 'active') return;
   const won = outcome === 'won';
   const stamp = won ? '★'.repeat(signalRating(mission(), state.beat)) : '×';
   byId('result-imprint').textContent = stamp;
   byId('result').classList.toggle('successful', won);
   byId('result-title').textContent = won ? 'All packets delivered' : 'Out of beats';
-  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` :
-    'The undelivered packets need a different broadcast order.';
+  const missing = mission().packets.flatMap((packet, index) => {
+    const at = state.positions[index];
+    return at === packet.goal ? [] : [`${packet.name} at ${nameOf(at)}, needed ${nameOf(packet.goal)}`];
+  });
+  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` : missing.join(' · ');
   const feedback = byId('status');
-  feedback.textContent = `${feedback.textContent} ${byId('result-title').textContent}.`;
+  feedback.textContent = won ? `${feedback.textContent} All packets delivered.` : `Out of beats. ${missing.join(' · ')}.`;
   byId('next').hidden = !won || current === missions.length - 1;
   byId('result').hidden = false;
   if (!help.open) byId(won && !byId('next').hidden ? 'next' : 'replay').focus({ preventScroll: true });
@@ -768,7 +784,7 @@ function paintBoard() {
 for (const button of channelButtons) {
   const { channel } = button.dataset;
   button.addEventListener('click', () => play(channel));
-  const showPreview = () => { if (!button.disabled) { forecastChannel = channel; paintBoard(); } };
+  const showPreview = () => { if (!button.disabled && !motion) { forecastChannel = channel; paintBoard(); } };
   const clearPreview = () => { if (forecastChannel === channel) { forecastChannel = undefined; paintBoard(); } };
   button.addEventListener('pointerenter', showPreview);
   button.addEventListener('focus', showPreview);

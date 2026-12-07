@@ -36,9 +36,9 @@ export const missions = [
       e: { amber: 's', cyan: 'b' },
     },
     packets: [
-      { name: 'Pip', start: 'w', goal: 'o' },
-      { name: 'Dot', start: 'e', goal: 'w' },
-      { name: 'Dash', start: 's', goal: 'b' },
+      { name: 'Pip', start: 'w', goal: 's' },
+      { name: 'Dot', start: 'e', goal: 'o' },
+      { name: 'Dash', start: 's', goal: 'w' },
     ],
   },
   {

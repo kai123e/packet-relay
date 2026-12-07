@@ -203,8 +203,8 @@ function render() {
       item.append(packet, prediction);
       return item;
     }));
-    button.disabled = ended;
   });
+  setChannelAvailability(ended);
 
   setRoster();
   placeTokens();
@@ -212,6 +212,14 @@ function render() {
   byId('best').textContent = score ? `Best: ${score} beats · ${'★'.repeat(signalRating(mission(), score))}` :
     `Three stars in ${mission().par} beats`;
   paintBoard();
+}
+
+function setChannelAvailability(ended) {
+  channelButtons.forEach((button) => {
+    button.disabled = ended && !motion;
+    button.setAttribute('aria-disabled', String(Boolean(motion) || ended));
+    button.querySelector('.broadcast-state').textContent = motion?.channel === button.dataset.channel ? 'On air' : '';
+  });
 }
 
 function broadcastFeedback(chosenChannel, plan) {
@@ -247,16 +255,20 @@ function settle() {
   board.removeAttribute('data-pulse');
   paintBoard();
   const outcome = missionStatus(mission(), state);
+  setChannelAvailability(outcome !== 'active');
   if (outcome === 'active') return;
   const won = outcome === 'won';
   const stamp = won ? '★'.repeat(signalRating(mission(), state.beat)) : '×';
   byId('result-imprint').textContent = stamp;
   byId('result').classList.toggle('successful', won);
   byId('result-title').textContent = won ? 'All packets delivered' : 'Out of beats';
-  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` :
-    'The undelivered packets need a different broadcast order.';
+  const missing = mission().packets.flatMap((packet, index) => {
+    const at = state.positions[index];
+    return at === packet.goal ? [] : [`${packet.name} at ${nameOf(at)}, needed ${nameOf(packet.goal)}`];
+  });
+  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` : missing.join(' · ');
   const feedback = byId('status');
-  feedback.textContent = `${feedback.textContent} ${byId('result-title').textContent}.`;
+  feedback.textContent = won ? `${feedback.textContent} All packets delivered.` : `Out of beats. ${missing.join(' · ')}.`;
   byId('next').hidden = !won || current === missions.length - 1;
   byId('result').hidden = false;
   if (!help.open) byId(won && !byId('next').hidden ? 'next' : 'replay').focus({ preventScroll: true });
@@ -393,7 +405,7 @@ function paintBoard() {
 for (const button of channelButtons) {
   const { channel } = button.dataset;
   button.addEventListener('click', () => play(channel));
-  const showPreview = () => { if (!button.disabled) { forecastChannel = channel; paintBoard(); } };
+  const showPreview = () => { if (!button.disabled && !motion) { forecastChannel = channel; paintBoard(); } };
   const clearPreview = () => { if (forecastChannel === channel) { forecastChannel = undefined; paintBoard(); } };
   button.addEventListener('pointerenter', showPreview);
   button.addEventListener('focus', showPreview);

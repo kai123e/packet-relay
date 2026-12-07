@@ -77,3 +77,14 @@ test('final beat can win, incomplete routes lose and end states do not change', 
 test('mission pars are progressively more demanding', () => {
   assert.deepEqual(missions.map(({ par }) => par), [4, 5, 7]);
 });
+
+test('Counterflow keeps multiple packets in play through both initial broadcasts', () => {
+  const mission = missions[1];
+  for (const first of channels) {
+    for (const second of channels) {
+      const afterTwo = broadcast(mission, broadcast(mission, startMission(mission), first), second);
+      const delivered = mission.packets.filter(({ goal }, index) => afterTwo.positions[index] === goal);
+      assert.ok(delivered.length <= 1, `${first} then ${second} docks too many packets early`);
+    }
+  }
+});
