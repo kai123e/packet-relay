@@ -1,87 +1,79 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clearRoute, freshRoutes, isComplete, linkBetween, linkUsage, moveStatus, step, undo, usesLink } from '../src/engine.mjs';
-import { levels } from '../src/levels.mjs';
+import { broadcast, channels, forecast, missionStatus, signalRating, startMission } from '../src/engine.mjs';
+import { missions } from '../src/levels.mjs';
 
-const solutions = [
-  ['mpb'],
-  ['rfsnl', 'ajnb'],
-  ['ochb', 'mchs'],
-  ['prsh', 'frcsl', 'acnb'],
-  ['aucl', 'mpcs', 'bcpr'],
-  ['mjnsl', 'fnsch', 'ajrh'],
-];
+function allWins(mission, state = startMission(mission), sequence = []) {
+  switch (missionStatus(mission, state)) {
+    case 'won': return [sequence];
+    case 'lost': return [];
+    default: return channels.flatMap((channel) => allWins(mission, broadcast(mission, state, channel), [...sequence, channel]));
+  }
+}
 
-for (const [index, level] of levels.entries()) {
-  test(`clear level ${index + 1}: ${level.name}`, () => {
-    const stationIds = new Set(level.stations.map(([id]) => id));
-    assert.equal(stationIds.size, level.stations.length);
-    let routes = freshRoutes(level);
-    assert.equal(isComplete(level, routes), false);
-    for (const [dispatchIndex, solution] of solutions[index].entries()) {
-      assert.equal(solution[0], level.dispatches[dispatchIndex].from);
-      for (const station of solution.slice(1)) {
-        assert.ok(stationIds.has(station));
-        assert.equal(moveStatus(level, routes, dispatchIndex, station), 'available');
-        routes = step(level, routes, dispatchIndex, station);
+for (const mission of missions) {
+  test(`${mission.name} has distinct and viable openings and a measured par`, () => {
+    const initial = startMission(mission);
+    assert.equal(new Set(mission.packets.map(({ goal }) => goal)).size, mission.packets.length);
+    for (const [from, links] of Object.entries(mission.links)) {
+      assert.ok(mission.stations[from]);
+      for (const [channel, to] of Object.entries(links)) {
+        assert.ok(channels.includes(channel));
+        assert.ok(mission.stations[to]);
       }
-      assert.equal(routes[dispatchIndex].join(''), solution);
     }
-    assert.equal(isComplete(level, routes), true);
+
+    assert.notDeepEqual(broadcast(mission, initial, 'amber').positions, broadcast(mission, initial, 'cyan').positions);
+    const wins = allWins(mission);
+    assert.ok(wins.length > 1);
+    assert.ok(channels.every((channel) => wins.some((sequence) => sequence[0] === channel)));
+    assert.equal(Math.min(...wins.map((sequence) => sequence.length)), mission.par);
+    assert.ok(wins.some((sequence) => sequence.length === mission.limit));
   });
 }
 
-test('classic errors leave route state unchanged and Undo can recover a mistaken branch', () => {
-  const level = levels[0];
-  const start = freshRoutes(level);
-  assert.equal(moveStatus(level, start, 0, 'm'), 'current');
-  assert.equal(moveStatus(level, start, 0, 'b'), 'disconnected');
-  assert.equal(step(level, start, 0, 'b'), start);
-  assert.equal(undo(start, 0), start);
-  assert.equal(clearRoute(start, 0), start);
-  const atCairn = step(level, step(level, start, 0, 'r'), 0, 'c');
-  assert.equal(moveStatus(level, atCairn, 0, 'b'), 'budget');
-  assert.deepEqual(step(level, atCairn, 0, 'r'), [['m', 'r']]);
-  assert.deepEqual(clearRoute(atCairn, 0), start);
-  const atBeacon = step(level, step(level, start, 0, 'p'), 0, 'b');
-  assert.equal(moveStatus(level, atBeacon, 0, 'c'), 'delivered');
+test('opening choices move all packets simultaneously with different consequences', () => {
+  const mission = missions[0];
+  const initial = startMission(mission);
+  assert.deepEqual(forecast(mission, initial, 'amber'), [
+    { from: 'w', to: 'j', kind: 'moves' }, { from: 's', to: 'd', kind: 'moves' },
+  ]);
+  assert.deepEqual(broadcast(mission, initial, 'cyan'), { beat: 1, positions: ['h', 'n'] });
+  assert.deepEqual(initial, { beat: 0, positions: ['w', 's'] });
+  assert.throws(() => forecast(mission, initial, 'green'), /Unknown channel/);
 });
 
-test('loopy routes cannot revisit a station and reserve links independent of direction', () => {
-  const level = levels[4];
-  const m = freshRoutes(level);
-  const routed = step(level, step(level, m, 0, 'u'), 0, 'p');
-  assert.equal(moveStatus(level, routed, 0, 'a'), 'visited');
-  assert.equal(usesLink(routed[0], 'p', 'u'), true);
-  assert.equal(usesLink(routed[0], 'u', 'p'), true);
-  assert.equal(usesLink(routed[0], 'p', 'r'), false);
-  assert.deepEqual(linkBetween(level, 'c', 'p'), ['p', 'c', 2]);
+test('a packet holds without an outgoing link and stays parked at its own goal', () => {
+  const mission = missions[0];
+  const open = broadcast(mission, startMission(mission), 'amber');
+  assert.deepEqual(forecast(mission, open, 'amber'), [
+    { from: 'j', to: 'p', kind: 'delivered' }, { from: 'd', to: 'd', kind: 'holds' },
+  ]);
+  const next = broadcast(mission, open, 'amber');
+  assert.equal(forecast(mission, next, 'cyan')[0].kind, 'parked');
+  assert.deepEqual(broadcast(mission, next, 'cyan'), { beat: 3, positions: ['p', 'n'] });
 });
 
-test('capacity is shared in both directions and undo frees a slot', () => {
-  const level = levels[1];
-  let routes = freshRoutes(level);
-  routes = step(level, step(level, routes, 0, 'j'), 0, 'n');
-  routes = step(level, routes, 1, 'j');
-  assert.equal(moveStatus(level, routes, 1, 'n'), 'full');
-  assert.deepEqual(linkUsage(routes, ['n','j']), [0]);
-  routes = undo(routes, 0);
-  assert.deepEqual(linkUsage(routes, ['n','j']), []);
-  assert.equal(moveStatus(level, routes, 1, 'n'), 'available');
+test('reaching someone else’s goal does not park a packet', () => {
+  const mission = missions[2];
+  const initial = startMission(mission);
+  assert.equal(initial.positions[2], mission.packets[1].goal);
+  assert.deepEqual(forecast(mission, initial, 'amber')[2], { from: 'u', to: 'w', kind: 'moves' });
 });
 
-test('a two-slot link accepts two dispatches and refuses a third', () => {
-  const level = {
-    links: [['x', 'y', 2]],
-    dispatches: [{ from: 'x', to: 'y', hops: 1 }, { from: 'y', to: 'x', hops: 1 },
-      { from: 'x', to: 'y', hops: 1 }],
-  };
-  let routes = freshRoutes(level);
-  routes = step(level, step(level, routes, 0, 'y'), 1, 'x');
-  assert.deepEqual(linkUsage(routes, level.links[0]), [0, 1]);
-  assert.equal(moveStatus(level, routes, 2, 'y'), 'full');
-  assert.equal(step(level, routes, 2, 'y'), routes);
-  routes = clearRoute(routes, 1);
-  assert.equal(moveStatus(level, routes, 2, 'y'), 'available');
-  assert.deepEqual(routes[0], ['x', 'y']);
+test('final beat can win, incomplete routes lose and end states do not change', () => {
+  const mission = missions[0];
+  const late = { beat: mission.limit - 1, positions: ['p', 'n'] };
+  const win = broadcast(mission, late, 'cyan');
+  assert.equal(missionStatus(mission, win), 'won');
+  assert.equal(win.beat, mission.limit);
+  const loss = broadcast(mission, late, 'amber');
+  assert.equal(missionStatus(mission, loss), 'lost');
+  assert.equal(broadcast(mission, win, 'amber'), win);
+  assert.equal(broadcast(mission, loss, 'cyan'), loss);
+  assert.deepEqual([4, 5, 6].map((beat) => signalRating(mission, beat)), [3, 2, 1]);
+});
+
+test('mission pars are progressively more demanding', () => {
+  assert.deepEqual(missions.map(({ par }) => par), [4, 5, 7]);
 });
