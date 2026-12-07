@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101126">
-  <meta name="description" content="All packets react to one of two channels on the same beat. A three-mission browser puzzle.">
+  <meta name="description" content="All packets react to one of two channels on the same beat. A four-mission browser puzzle.">
   <title>Packet Relay: Night Channels</title>
   <style>
 :root {
@@ -84,6 +84,8 @@ button:focus-visible { outline: 2px solid #fff6c9; outline-offset: 3px; }
   background: #2b2857;
   box-shadow: 0 0 0 4px #211f456e;
 }
+.station.interference .station-hub { width: 21px; height: 21px; border: 2px dashed #ff91ae; border-radius: 4px; background: #452149; }
+.interference-label { position: absolute; bottom: 13px; left: 0; transform: translateX(-50%); padding: 2px 4px; border: 1px solid #ff91ae; border-radius: 4px; color: #ffbfd0; background: #3b1d41; font-size: 9px; font-weight: 800; white-space: nowrap; }
 .station.goal .station-hub { width: 23px; height: 23px; border-color: var(--packet); outline: 1px solid var(--packet); outline-offset: 3px; }
 .station-name {
   position: absolute;
@@ -150,6 +152,7 @@ kbd { display: inline-grid; place-items: center; height: 20px; min-width: 20px; 
 .preview-row > span:last-child { text-align: right; }
 .preview-row.holds { color: #dfccdc; }
 .preview-row.parked { color: #dfccdc; }
+.preview-row.jammed > span:last-child { color: #ffd0d9; font-weight: 800; }
 .preview-row.delivered > span:last-child { color: #dcfaaf; font-weight: 800; }
 .best { margin: 7px 1px 0; color: var(--muted); font-size: 11px; }
 
@@ -274,6 +277,7 @@ dialog form { margin-top: 13px; }
     <h2 id="help-title">Two channels. One beat.</h2>
     <p>Broadcast Amber or Cyan to move every packet simultaneously along a link of that channel. An arrow shows the direction. A packet holds if there is no matching outgoing link.</p>
     <p>Read the two forecasts before choosing. Packets dock only at their own marked station and stay there for the rest of the mission.</p>
+    <p>In Crosstalk, two or more packets trying to enter the marked jam relay on the same beat hold at their sources. Other packets proceed and the beat counts.</p>
     <p>Deliver every packet before the beats run out. Replay with fewer broadcasts to earn more stars.</p>
     <p><kbd>A</kbd> Amber · <kbd>C</kbd> Cyan · <kbd>R</kbd> Restart</p>
     <form method="dialog"><button class="utility next" type="submit">Back to the game</button></form>
@@ -344,6 +348,29 @@ const missions = [
       { name: 'Dash', start: 'u', goal: 't' },
     ],
   },
+  {
+    name: 'Crosstalk',
+    description: 'Two arrivals in one beat jam Mixer. Those packets hold and the beat still counts.',
+    limit: 9,
+    par: 7,
+    interference: 'c',
+    stations: {
+      w: ['Spillway', 13, 56], n: ['Needle', 28, 24], t: ['Heights', 68, 20],
+      e: ['Haven', 86, 51], s: ['Lowbank', 69, 80], u: ['Quay', 31, 81],
+      c: ['Mixer', 55, 45], v: ['Gate', 48, 69],
+    },
+    links: {
+      w: { amber: 'n', cyan: 'u' }, n: { amber: 'u', cyan: 'c' },
+      t: { amber: 'v', cyan: 'n' }, e: { amber: 's', cyan: 'c' },
+      s: { amber: 'u', cyan: 'n' }, u: { amber: 'w', cyan: 'v' },
+      c: { amber: 's', cyan: 't' }, v: { amber: 'c', cyan: 'e' },
+    },
+    packets: [
+      { name: 'Pip', start: 'n', goal: 'w' },
+      { name: 'Dot', start: 'e', goal: 't' },
+      { name: 'Dash', start: 'u', goal: 'e' },
+    ],
+  },
 ];
 
 const channels = ['amber', 'cyan'];
@@ -359,13 +386,20 @@ function missionStatus(mission, state) {
 
 function forecast(mission, state, channel) {
   if (!channels.includes(channel)) throw new Error(`Unknown channel: ${channel}`);
-  return mission.packets.map(({ goal }, index) => {
+  const plan = mission.packets.map(({ goal }, index) => {
     const from = state.positions[index];
     if (from === goal) return { from, to: from, kind: 'parked' };
     const to = mission.links[from]?.[channel] ?? from;
     if (to === goal) return { from, to, kind: 'delivered' };
     return { from, to, kind: from === to ? 'holds' : 'moves' };
   });
+  if (!mission.interference) return plan;
+
+  const enteringRelay = ({ from, to }) => from !== to && to === mission.interference;
+  if (plan.filter(enteringRelay).length < 2) return plan;
+  return plan.map((move) => enteringRelay(move)
+    ? { from: move.from, to: move.from, kind: 'jammed', jamAt: mission.interference }
+    : move);
 }
 
 function broadcast(mission, state, channel) {
@@ -488,6 +522,13 @@ function buildBoard() {
       flag.title = `Destination for ${mission().packets[goal].name}`;
       label.prepend(flag);
     }
+    if (id === mission().interference) {
+      node.classList.add('interference');
+      const warning = document.createElement('span');
+      warning.className = 'interference-label';
+      warning.textContent = 'Jam relay';
+      node.append(warning);
+    }
     node.append(hub, label);
     stations.append(node);
   }
@@ -554,6 +595,7 @@ function setRoster() {
 function forecastText(move) {
   if (move.kind === 'parked') return 'docked';
   if (move.kind === 'holds') return 'holds';
+  if (move.kind === 'jammed') return `Jam at ${nameOf(move.jamAt)}`;
   return `→ ${nameOf(move.to)}${move.kind === 'delivered' ? ' ✓' : ''}`;
 }
 
@@ -605,11 +647,16 @@ function broadcastFeedback(chosenChannel, plan) {
   const name = chosenChannel === 'amber' ? 'Amber' : 'Cyan';
   const phrases = plan.flatMap((move, index) => {
     const packet = mission().packets[index].name;
-    if (move.kind === 'parked') return [];
+    if (move.kind === 'parked' || move.kind === 'jammed') return [];
     if (move.kind === 'holds') return [`${packet} held at ${nameOf(move.from)}`];
     const verb = move.kind === 'delivered' ? 'docked at' : 'moved to';
     return [`${packet} ${verb} ${nameOf(move.to)}`];
   });
+  const jammed = plan.flatMap((move, index) => move.kind === 'jammed' ? [mission().packets[index].name] : []);
+  if (jammed.length) {
+    const relay = nameOf(plan.find((move) => move.kind === 'jammed').jamAt);
+    phrases.unshift(`Jam at ${relay}: ${jammed.join(' and ')} held, 1 beat spent`);
+  }
   return `${name}: ${phrases.join(' · ')}.`;
 }
 
@@ -630,6 +677,7 @@ function play(channel) {
 }
 
 function settle() {
+  const jam = motion?.plan.find((move) => move.kind === 'jammed');
   motion = undefined;
   board.removeAttribute('data-pulse');
   paintBoard();
@@ -645,9 +693,10 @@ function settle() {
     const at = state.positions[index];
     return at === packet.goal ? [] : [`${packet.name} at ${nameOf(at)}, needed ${nameOf(packet.goal)}`];
   });
-  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` : missing.join(' · ');
+  const loss = `${jam ? `Jam at ${nameOf(jam.jamAt)} spent the last beat. ` : ''}${missing.join(' · ')}.`;
+  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` : loss;
   const feedback = byId('status');
-  feedback.textContent = won ? `${feedback.textContent} All packets delivered.` : `Out of beats. ${missing.join(' · ')}.`;
+  feedback.textContent = won ? `${feedback.textContent} All packets delivered.` : `Out of beats. ${loss}`;
   byId('next').hidden = !won || current === missions.length - 1;
   byId('result').hidden = false;
   if (!help.open) byId(won && !byId('next').hidden ? 'next' : 'replay').focus({ preventScroll: true });
@@ -767,7 +816,7 @@ function paintBoard() {
 
   const channel = motion?.channel ?? forecastChannel;
   const plan = motion?.plan ?? (channel ? forecast(mission(), state, channel) : []);
-  const highlighted = plan.filter(({ from, to }) => from !== to);
+  const highlighted = plan.filter(({ from, to, jamAt }) => from !== to || jamAt);
   const edges = Object.entries(mission().links).flatMap(([from, directions]) =>
     Object.entries(directions).map(([kind, to]) => ({ from, to, kind }))
   );
@@ -775,9 +824,20 @@ function paintBoard() {
     const path = pathFor(scaled(from), scaled(to), Object.values(mission().links[to] ?? {}).includes(from));
     drawLink(context, path, kind, false);
   }
-  for (const { from, to } of highlighted) {
-    const path = pathFor(scaled(from), scaled(to), Object.values(mission().links[to] ?? {}).includes(from));
+  for (const { from, to, jamAt } of highlighted) {
+    const target = jamAt ?? to;
+    const path = pathFor(scaled(from), scaled(target), Object.values(mission().links[target] ?? {}).includes(from));
     drawLink(context, path, channel, true);
+  }
+
+  const jam = highlighted.find(({ jamAt }) => jamAt);
+  if (jam) {
+    const [x, y] = scaled(jam.jamAt);
+    context.beginPath();
+    context.arc(x, y, 18, 0, Math.PI * 2);
+    context.lineWidth = 2;
+    context.strokeStyle = '#ff91ae';
+    context.stroke();
   }
 }
 

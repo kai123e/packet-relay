@@ -75,6 +75,8 @@ button:focus-visible { outline: 2px solid #fff6c9; outline-offset: 3px; }
   background: #2b2857;
   box-shadow: 0 0 0 4px #211f456e;
 }
+.station.interference .station-hub { width: 21px; height: 21px; border: 2px dashed #ff91ae; border-radius: 4px; background: #452149; }
+.interference-label { position: absolute; bottom: 13px; left: 0; transform: translateX(-50%); padding: 2px 4px; border: 1px solid #ff91ae; border-radius: 4px; color: #ffbfd0; background: #3b1d41; font-size: 9px; font-weight: 800; white-space: nowrap; }
 .station.goal .station-hub { width: 23px; height: 23px; border-color: var(--packet); outline: 1px solid var(--packet); outline-offset: 3px; }
 .station-name {
   position: absolute;
@@ -141,6 +143,7 @@ kbd { display: inline-grid; place-items: center; height: 20px; min-width: 20px; 
 .preview-row > span:last-child { text-align: right; }
 .preview-row.holds { color: #dfccdc; }
 .preview-row.parked { color: #dfccdc; }
+.preview-row.jammed > span:last-child { color: #ffd0d9; font-weight: 800; }
 .preview-row.delivered > span:last-child { color: #dcfaaf; font-weight: 800; }
 .best { margin: 7px 1px 0; color: var(--muted); font-size: 11px; }
 

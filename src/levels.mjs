@@ -63,4 +63,27 @@ export const missions = [
       { name: 'Dash', start: 'u', goal: 't' },
     ],
   },
+  {
+    name: 'Crosstalk',
+    description: 'Two arrivals in one beat jam Mixer. Those packets hold and the beat still counts.',
+    limit: 9,
+    par: 7,
+    interference: 'c',
+    stations: {
+      w: ['Spillway', 13, 56], n: ['Needle', 28, 24], t: ['Heights', 68, 20],
+      e: ['Haven', 86, 51], s: ['Lowbank', 69, 80], u: ['Quay', 31, 81],
+      c: ['Mixer', 55, 45], v: ['Gate', 48, 69],
+    },
+    links: {
+      w: { amber: 'n', cyan: 'u' }, n: { amber: 'u', cyan: 'c' },
+      t: { amber: 'v', cyan: 'n' }, e: { amber: 's', cyan: 'c' },
+      s: { amber: 'u', cyan: 'n' }, u: { amber: 'w', cyan: 'v' },
+      c: { amber: 's', cyan: 't' }, v: { amber: 'c', cyan: 'e' },
+    },
+    packets: [
+      { name: 'Pip', start: 'n', goal: 'w' },
+      { name: 'Dot', start: 'e', goal: 't' },
+      { name: 'Dash', start: 'u', goal: 'e' },
+    ],
+  },
 ];

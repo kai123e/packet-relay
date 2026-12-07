@@ -1,6 +1,6 @@
 # Packet Relay: Night Channels
 
-Two radio channels. All packets react on the same beat. Read both broadcasts, pick one and see whether the packets dock or take a detour. Three original boards build from two packets to overlapping routes and loopbacks.
+Two radio channels. All packets react on the same beat. Read both broadcasts, pick one and see whether the packets dock or take a detour. Four original boards build from two packets to overlapping routes, loopbacks and an interference relay.
 
 ## Play
 
@@ -12,7 +12,7 @@ python3 -m http.server 8021 --bind 127.0.0.1 --directory dist
 
 Open http://127.0.0.1:8021. To use the editable source page, run the same server without `--directory dist`.
 
-Broadcast **Amber** or **Cyan** using its control or the A/C keys. Every undelivered packet follows the chosen channel's outgoing arrow if there is one. Packets that reach their own destination stay put. When a matching link is unavailable, that packet holds while the beat still counts. Deliver all packets within the mission's beat budget. Select Restart or press R for an immediate replay. The mission tabs let you jump between all three boards.
+Broadcast **Amber** or **Cyan** using its control or the A/C keys. Every undelivered packet follows the chosen channel's outgoing arrow if there is one. Packets that reach their own destination stay put. When a matching link is unavailable, that packet holds while the beat still counts. Deliver all packets within the mission's beat budget. Select Restart or press R for an immediate replay. In Crosstalk, two or more simultaneous arrivals at the marked relay jam and hold at their sources. Other movements proceed and the beat counts. The mission tabs let you jump between all four boards.
 
 ## Build and test
 

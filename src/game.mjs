@@ -109,6 +109,13 @@ function buildBoard() {
       flag.title = `Destination for ${mission().packets[goal].name}`;
       label.prepend(flag);
     }
+    if (id === mission().interference) {
+      node.classList.add('interference');
+      const warning = document.createElement('span');
+      warning.className = 'interference-label';
+      warning.textContent = 'Jam relay';
+      node.append(warning);
+    }
     node.append(hub, label);
     stations.append(node);
   }
@@ -175,6 +182,7 @@ function setRoster() {
 function forecastText(move) {
   if (move.kind === 'parked') return 'docked';
   if (move.kind === 'holds') return 'holds';
+  if (move.kind === 'jammed') return `Jam at ${nameOf(move.jamAt)}`;
   return `→ ${nameOf(move.to)}${move.kind === 'delivered' ? ' ✓' : ''}`;
 }
 
@@ -226,11 +234,16 @@ function broadcastFeedback(chosenChannel, plan) {
   const name = chosenChannel === 'amber' ? 'Amber' : 'Cyan';
   const phrases = plan.flatMap((move, index) => {
     const packet = mission().packets[index].name;
-    if (move.kind === 'parked') return [];
+    if (move.kind === 'parked' || move.kind === 'jammed') return [];
     if (move.kind === 'holds') return [`${packet} held at ${nameOf(move.from)}`];
     const verb = move.kind === 'delivered' ? 'docked at' : 'moved to';
     return [`${packet} ${verb} ${nameOf(move.to)}`];
   });
+  const jammed = plan.flatMap((move, index) => move.kind === 'jammed' ? [mission().packets[index].name] : []);
+  if (jammed.length) {
+    const relay = nameOf(plan.find((move) => move.kind === 'jammed').jamAt);
+    phrases.unshift(`Jam at ${relay}: ${jammed.join(' and ')} held, 1 beat spent`);
+  }
   return `${name}: ${phrases.join(' · ')}.`;
 }
 
@@ -251,6 +264,7 @@ function play(channel) {
 }
 
 function settle() {
+  const jam = motion?.plan.find((move) => move.kind === 'jammed');
   motion = undefined;
   board.removeAttribute('data-pulse');
   paintBoard();
@@ -266,9 +280,10 @@ function settle() {
     const at = state.positions[index];
     return at === packet.goal ? [] : [`${packet.name} at ${nameOf(at)}, needed ${nameOf(packet.goal)}`];
   });
-  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` : missing.join(' · ');
+  const loss = `${jam ? `Jam at ${nameOf(jam.jamAt)} spent the last beat. ` : ''}${missing.join(' · ')}.`;
+  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` : loss;
   const feedback = byId('status');
-  feedback.textContent = won ? `${feedback.textContent} All packets delivered.` : `Out of beats. ${missing.join(' · ')}.`;
+  feedback.textContent = won ? `${feedback.textContent} All packets delivered.` : `Out of beats. ${loss}`;
   byId('next').hidden = !won || current === missions.length - 1;
   byId('result').hidden = false;
   if (!help.open) byId(won && !byId('next').hidden ? 'next' : 'replay').focus({ preventScroll: true });
@@ -388,7 +403,7 @@ function paintBoard() {
 
   const channel = motion?.channel ?? forecastChannel;
   const plan = motion?.plan ?? (channel ? forecast(mission(), state, channel) : []);
-  const highlighted = plan.filter(({ from, to }) => from !== to);
+  const highlighted = plan.filter(({ from, to, jamAt }) => from !== to || jamAt);
   const edges = Object.entries(mission().links).flatMap(([from, directions]) =>
     Object.entries(directions).map(([kind, to]) => ({ from, to, kind }))
   );
@@ -396,9 +411,20 @@ function paintBoard() {
     const path = pathFor(scaled(from), scaled(to), Object.values(mission().links[to] ?? {}).includes(from));
     drawLink(context, path, kind, false);
   }
-  for (const { from, to } of highlighted) {
-    const path = pathFor(scaled(from), scaled(to), Object.values(mission().links[to] ?? {}).includes(from));
+  for (const { from, to, jamAt } of highlighted) {
+    const target = jamAt ?? to;
+    const path = pathFor(scaled(from), scaled(target), Object.values(mission().links[target] ?? {}).includes(from));
     drawLink(context, path, channel, true);
+  }
+
+  const jam = highlighted.find(({ jamAt }) => jamAt);
+  if (jam) {
+    const [x, y] = scaled(jam.jamAt);
+    context.beginPath();
+    context.arc(x, y, 18, 0, Math.PI * 2);
+    context.lineWidth = 2;
+    context.strokeStyle = '#ff91ae';
+    context.stroke();
   }
 }
 

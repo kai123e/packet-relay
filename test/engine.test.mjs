@@ -74,8 +74,8 @@ test('final beat can win, incomplete routes lose and end states do not change', 
   assert.deepEqual([4, 5, 6].map((beat) => signalRating(mission, beat)), [3, 2, 1]);
 });
 
-test('mission pars are progressively more demanding', () => {
-  assert.deepEqual(missions.map(({ par }) => par), [4, 5, 7]);
+test('mission pars match the authored progression', () => {
+  assert.deepEqual(missions.map(({ par }) => par), [4, 5, 7, 7]);
 });
 
 test('Counterflow keeps multiple packets in play through both initial broadcasts', () => {
@@ -87,4 +87,29 @@ test('Counterflow keeps multiple packets in play through both initial broadcasts
       assert.ok(delivered.length <= 1, `${first} then ${second} docks too many packets early`);
     }
   }
+});
+
+test('simultaneous arrivals jam only those entering the relay and still spend the beat', () => {
+  const mission = missions[3];
+  const initial = startMission(mission);
+  assert.deepEqual(forecast(mission, initial, 'cyan'), [
+    { from: 'n', to: 'n', kind: 'jammed', jamAt: 'c' },
+    { from: 'e', to: 'e', kind: 'jammed', jamAt: 'c' },
+    { from: 'u', to: 'v', kind: 'moves' },
+  ]);
+  assert.deepEqual(broadcast(mission, initial, 'cyan'), { beat: 1, positions: ['n', 'e', 'v'] });
+  const singleArrival = { beat: 1, positions: ['n', 's', 'u'] };
+  assert.equal(forecast(mission, singleArrival, 'cyan')[0].to, 'c');
+});
+
+test('a packet parked at the interference relay does not block a single incoming packet', () => {
+  const mission = {
+    interference: 'relay',
+    links: { source: { cyan: 'relay' } },
+    packets: [{ start: 'source', goal: 'elsewhere' }, { start: 'relay', goal: 'relay' }],
+  };
+  assert.deepEqual(forecast(mission, startMission(mission), 'cyan'), [
+    { from: 'source', to: 'relay', kind: 'moves' },
+    { from: 'relay', to: 'relay', kind: 'parked' },
+  ]);
 });

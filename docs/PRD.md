@@ -1,6 +1,6 @@
 # Packet Relay: Night Channels product requirements
 
-Packet Relay: Night Channels is a turn-based browser puzzle. Two radio broadcasts send every undelivered packet along the corresponding outgoing link on its current relay, or make it hold when there is no such link. Every packet moves on the same beat. Reaching its own target parks a packet for the rest of the mission.
+Packet Relay: Night Channels is a turn-based browser puzzle. Two radio broadcasts send every undelivered packet along the corresponding outgoing link on its current relay, or make it hold when there is no such link. Every packet moves on the same beat. Reaching its own target parks a packet for the rest of the mission. On the fourth board, simultaneous arrivals at the marked relay jam. Only those attempting entry hold, and the broadcast spends a beat.
 
 ## Player loop
 
@@ -12,7 +12,7 @@ Packet Relay: Night Channels is a turn-based browser puzzle. Two radio broadcast
 ## Acceptance criteria
 
 - The first screen is already playable. The opening choices produce different, visible positions and have viable winning continuations.
-- Three authored missions increase in difficulty and admit more than one winning sequence.
+- Four authored missions introduce new routing tradeoffs and admit more than one winning sequence.
 - The board displays directed links and distinguishes channels and packets by text plus shape or pattern.
 - Both next-beat forecasts are readable alongside the corresponding controls.
 - End states state the outcome clearly and provide a one-action restart. Best repeat scores use beat count, without a wall-clock timer.
