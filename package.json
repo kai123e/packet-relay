@@ -1,0 +1,12 @@
+{
+  "name": "packet-relay",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/engine.mjs' --test-coverage-include='src/levels.mjs'",
+    "build": "node scripts/build.mjs"
+  }
+}
