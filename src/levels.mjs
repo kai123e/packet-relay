@@ -1,7 +1,7 @@
 export const missions = [
   {
     name: 'Two to Tango',
-    description: 'Bring Pip to Peak and Dot to Bay with the same broadcasts.',
+    description: 'Bring Pip to Peak and Dot to Bay. Both packets listen to each broadcast.',
     limit: 5,
     par: 4,
     stations: {

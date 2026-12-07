@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101126">
-  <meta name="description" content="Two channels move every packet at once. A three-mission browser puzzle.">
+  <meta name="description" content="All packets react to one of two channels on the same beat. A three-mission browser puzzle.">
   <title>Packet Relay: Night Channels</title>
   <style>
 :root {
@@ -282,7 +282,7 @@ dialog form { margin-top: 13px; }
 const missions = [
   {
     name: 'Two to Tango',
-    description: 'Bring Pip to Peak and Dot to Bay with the same broadcasts.',
+    description: 'Bring Pip to Peak and Dot to Bay. Both packets listen to each broadcast.',
     limit: 5,
     par: 4,
     stations: {
@@ -461,7 +461,7 @@ function loadMission(index) {
   byId('result').hidden = true;
   byId('mission-name').textContent = mission().name;
   byId('mission-description').textContent = mission().description;
-  byId('status').textContent = 'Choose a broadcast. Every packet moves on the same beat.';
+  byId('status').textContent = 'Choose a broadcast. All packets react on the same beat.';
   buildBoard();
   buildNavigation();
   render();

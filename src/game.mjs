@@ -82,7 +82,7 @@ function loadMission(index) {
   byId('result').hidden = true;
   byId('mission-name').textContent = mission().name;
   byId('mission-description').textContent = mission().description;
-  byId('status').textContent = 'Choose a broadcast. Every packet moves on the same beat.';
+  byId('status').textContent = 'Choose a broadcast. All packets react on the same beat.';
   buildBoard();
   buildNavigation();
   render();

@@ -1,6 +1,6 @@
 # Packet Relay: Night Channels
 
-Two radio channels. Every packet moves on the same beat. Read both broadcasts, pick one and see whether the packets dock or take a detour. Three original boards build from two packets to overlapping routes and loopbacks.
+Two radio channels. All packets react on the same beat. Read both broadcasts, pick one and see whether the packets dock or take a detour. Three original boards build from two packets to overlapping routes and loopbacks.
 
 ## Play
 
