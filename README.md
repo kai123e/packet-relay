@@ -16,7 +16,7 @@ Choose a dispatch on the control panel and tap a highlighted neighboring station
 
 ## Build and test
 
-Node.js 22 or newer is required for development commands. There is no dependency installation.
+Node.js 22.5 or newer is required for development commands. There is no dependency installation.
 
 ```sh
 node scripts/build.mjs
