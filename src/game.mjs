@@ -22,6 +22,7 @@ let forecastChannel;
 let motion;
 let animation;
 let tokenEls = [];
+let deliveryBeats = [];
 
 function loadBests() {
   try {
@@ -74,6 +75,7 @@ function loadMission(index) {
   clearTimeout(animation);
   current = index;
   state = startMission(mission());
+  deliveryBeats = mission().packets.map(() => null);
   motion = undefined;
   forecastChannel = undefined;
   board.removeAttribute('data-pulse');
@@ -162,8 +164,9 @@ function setRoster() {
     const docked = currentStation === packet.goal;
     chip.className = `packet-chip ${packets[index].className}${docked ? ' arrived' : ''}`;
     const label = document.createElement('span');
-    label.textContent = docked ? `${packet.name} docked at ${nameOf(packet.goal)}`
+    label.textContent = docked ? `${packet.name} docked · beat ${deliveryBeats[index]}`
       : `${packet.name}: ${nameOf(currentStation)} → ${nameOf(packet.goal)}`;
+    if (docked) label.setAttribute('aria-label', `${packet.name} docked at ${nameOf(packet.goal)} on beat ${deliveryBeats[index]}`);
     chip.append(marker(index), label);
     return chip;
   }));
@@ -227,6 +230,9 @@ function play(channel) {
   if (motion || missionStatus(mission(), state) !== 'active') return;
   const plan = forecast(mission(), state, channel);
   state = broadcast(mission(), state, channel);
+  plan.forEach((move, index) => {
+    if (move.kind === 'delivered') deliveryBeats[index] = state.beat;
+  });
   if (missionStatus(mission(), state) === 'won') recordBest();
   byId('status').textContent = broadcastFeedback(channel, plan);
   motion = { channel, plan };
