@@ -188,7 +188,9 @@ function makeDispatches() {
     title.textContent = `${stationName(dispatch.from)} → ${stationName(dispatch.to)}`;
     const summary = document.createElement('span');
     summary.className = 'dispatch-summary';
-    body.append(title, summary);
+    const routeStatus = document.createElement('span');
+    routeStatus.className = 'dispatch-status';
+    body.append(title, summary, routeStatus);
     const progress = document.createElement('span');
     progress.className = 'hop-progress';
     button.append(token, body, progress);
@@ -253,12 +255,14 @@ function renderDispatches() {
     const path = routes[index];
     const complete = path.at(-1) === dispatch.to;
     const used = path.length - 1;
-    const summary = complete ? (sent ? 'Delivered' : 'Route ready') : used ? routePath(path) : 'Waiting for route';
+    const summary = used ? routePath(path) : 'Waiting for route';
+    const routeStatus = complete ? (sent ? 'Delivered' : 'Route ready') : '';
     button.setAttribute('aria-pressed', String(index === active));
     button.disabled = transmitting;
     button.querySelector('.dispatch-summary').textContent = summary;
+    button.querySelector('.dispatch-status').textContent = routeStatus;
     button.querySelector('.hop-progress').textContent = `${used}/${dispatch.hops}`;
-    button.setAttribute('aria-label', `P${index + 1}, ${stationName(dispatch.from)} to ${stationName(dispatch.to)}, ${used} of ${dispatch.hops} hops, ${summary}`);
+    button.setAttribute('aria-label', `P${index + 1}, ${stationName(dispatch.from)} to ${stationName(dispatch.to)}, ${used} of ${dispatch.hops} hops, ${summary}${routeStatus ? ', ' + routeStatus : ''}`);
   }
 
   const canEdit = !transmitting && !sent && routes[active].length > 1;

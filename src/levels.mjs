@@ -27,7 +27,7 @@ export const levels = [
   {
     name: 'Double Span',
     cover: '03 / Reinforced links',
-    description: 'A storm left one reinforced span across the ravine. Route both dispatches through it.',
+    description: 'A storm left one reinforced span across the ravine. It can handle both dispatches.',
     hint: 'A double line marked ×2 can carry two dispatches. Everything else has only one slot.',
     stations: [
       ['o','Orchard', 13, 25], ['m','Moss', 13, 72], ['c','Cairn', 36, 49],
@@ -71,7 +71,7 @@ export const levels = [
   {
     name: 'Last Light',
     cover: '06 / Final dispatch',
-    description: 'The valley is going dark. Solve the departure order before the last links fill up.',
+    description: 'The valley is going dark. Find three routes before the last links fill up.',
     hint: 'First place the dispatch that has only three hops. Then find a route around the lower ridge for the long crossing.',
     stations: [
       ['m','Moss', 12, 22], ['a','Aster', 12, 50], ['f','Flint', 12, 77],

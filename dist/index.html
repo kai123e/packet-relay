@@ -231,9 +231,11 @@ button:focus-visible {
 .dispatch[aria-pressed="true"] { border-color: var(--packet); background: #243127; }
 .dispatch:hover:not(:disabled) { border-color: var(--packet); }
 .dispatch-token { color: #18241a; background: var(--packet); border-radius: 5px; font-size: 11px; font-weight: 800; padding: 6px 4px; }
-.dispatch-name, .dispatch-summary { display: block; }
+.dispatch-name, .dispatch-summary, .dispatch-status { display: block; }
 .dispatch-name { font-size: 13px; font-weight: 710; }
 .dispatch-summary { font-size: 11px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
+.dispatch-status { color: var(--packet); font-size: 10px; font-weight: 700; margin-top: 3px; }
+.dispatch-status:empty { display: none; }
 .hop-progress { color: var(--packet); font-size: 12px; font-weight: 750; white-space: nowrap; }
 
 .route-tools, .extra-tools { justify-content: space-between; gap: 6px; }
@@ -412,7 +414,7 @@ const levels = [
   {
     name: 'Double Span',
     cover: '03 / Reinforced links',
-    description: 'A storm left one reinforced span across the ravine. Route both dispatches through it.',
+    description: 'A storm left one reinforced span across the ravine. It can handle both dispatches.',
     hint: 'A double line marked ×2 can carry two dispatches. Everything else has only one slot.',
     stations: [
       ['o','Orchard', 13, 25], ['m','Moss', 13, 72], ['c','Cairn', 36, 49],
@@ -456,7 +458,7 @@ const levels = [
   {
     name: 'Last Light',
     cover: '06 / Final dispatch',
-    description: 'The valley is going dark. Solve the departure order before the last links fill up.',
+    description: 'The valley is going dark. Find three routes before the last links fill up.',
     hint: 'First place the dispatch that has only three hops. Then find a route around the lower ridge for the long crossing.',
     stations: [
       ['m','Moss', 12, 22], ['a','Aster', 12, 50], ['f','Flint', 12, 77],
@@ -718,7 +720,9 @@ function makeDispatches() {
     title.textContent = `${stationName(dispatch.from)} → ${stationName(dispatch.to)}`;
     const summary = document.createElement('span');
     summary.className = 'dispatch-summary';
-    body.append(title, summary);
+    const routeStatus = document.createElement('span');
+    routeStatus.className = 'dispatch-status';
+    body.append(title, summary, routeStatus);
     const progress = document.createElement('span');
     progress.className = 'hop-progress';
     button.append(token, body, progress);
@@ -783,12 +787,14 @@ function renderDispatches() {
     const path = routes[index];
     const complete = path.at(-1) === dispatch.to;
     const used = path.length - 1;
-    const summary = complete ? (sent ? 'Delivered' : 'Route ready') : used ? routePath(path) : 'Waiting for route';
+    const summary = used ? routePath(path) : 'Waiting for route';
+    const routeStatus = complete ? (sent ? 'Delivered' : 'Route ready') : '';
     button.setAttribute('aria-pressed', String(index === active));
     button.disabled = transmitting;
     button.querySelector('.dispatch-summary').textContent = summary;
+    button.querySelector('.dispatch-status').textContent = routeStatus;
     button.querySelector('.hop-progress').textContent = `${used}/${dispatch.hops}`;
-    button.setAttribute('aria-label', `P${index + 1}, ${stationName(dispatch.from)} to ${stationName(dispatch.to)}, ${used} of ${dispatch.hops} hops, ${summary}`);
+    button.setAttribute('aria-label', `P${index + 1}, ${stationName(dispatch.from)} to ${stationName(dispatch.to)}, ${used} of ${dispatch.hops} hops, ${summary}${routeStatus ? ', ' + routeStatus : ''}`);
   }
 
   const canEdit = !transmitting && !sent && routes[active].length > 1;
