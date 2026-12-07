@@ -3,1009 +3,790 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101715">
-  <meta name="description" content="Route dispatches across a mountain relay network in a six-level browser puzzle.">
-  <title>Packet Relay</title>
+  <meta name="theme-color" content="#101126">
+  <meta name="description" content="Two channels move every packet at once. A three-mission browser puzzle.">
+  <title>Packet Relay: Night Channels</title>
   <style>
 :root {
   color-scheme: dark;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: #101715;
-  color: #f0eddf;
-  --muted: #adb8aa;
-  --faint: #819182;
-  --line: #364239;
-  --panel: #18211c;
-  --accent: #f3ce78;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #f6f0ff;
+  background: #101126;
+  --text: #f6f0ff;
+  --muted: #c2bbdd;
+  --line: #454368;
+  --surface: #202142;
+  --amber: #ffbc70;
+  --cyan: #72e8ef;
+  --pip: #c5a5ff;
+  --dot: #fbe283;
+  --dash: #ffb6d5;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 300px; }
+body {
+  margin: 0;
+  min-width: 300px;
+  background: radial-gradient(ellipse at 50% -5%, #302551, transparent 62%), #101126;
+}
 button { font: inherit; cursor: pointer; }
 button:disabled { cursor: default; }
-button:focus-visible {
-  outline: 2px solid #fff5ce;
-  outline-offset: 4px;
-}
+button:focus-visible { outline: 2px solid #fff6c9; outline-offset: 3px; }
 [hidden] { display: none !important; }
 
-.console { max-width: 1352px; margin: 0 auto; padding: 0 36px; }
-.top, .briefing, .identity, .level-nav, .map-bar, .map-key, .dispatch-header,
-.route-tools, .extra-tools, .dialog-actions { display: flex; align-items: center; }
-.top { justify-content: space-between; min-height: 81px; border-bottom: 1px solid var(--line); }
-.identity { gap: 13px; }
-.identity h1 { margin: 0; font-size: 22px; font-weight: 680; letter-spacing: -.045em; }
-.identity h1 span { color: var(--accent); }
-.brand-mark {
-  width: 33px;
-  height: 33px;
-  border: 1px solid #756448;
-  border-radius: 8px;
-  background: #252419;
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  padding-bottom: 8px;
-  gap: 3px;
-}
-.brand-mark span { width: 3px; height: 5px; background: var(--accent); border-radius: 1px; }
-.brand-mark span:nth-child(2) { height: 9px; }
-.brand-mark span:nth-child(3) { height: 13px; }
-
-.quiet {
-  color: #e3e6d9;
-  border: 1px solid #48574b;
+.game { max-width: 920px; margin: auto; padding: 0 32px 23px; }
+.masthead { display: flex; min-height: 67px; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #8c79bd50; }
+.masthead h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 21px; letter-spacing: -.05em; }
+.brand { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #c5a5ff; color: #21153e; font-size: 24px; line-height: 1; }
+.subtitle { margin-left: 3px; color: #dcbaff; font-size: 11px; font-weight: 700; letter-spacing: .065em; text-transform: uppercase; }
+.utility {
+  min-height: 35px;
+  padding: 6px 10px;
+  border: 1px solid #69628a;
   border-radius: 7px;
-  background: #202c24;
-  padding: 8px 11px;
-  min-height: 40px;
-  font-size: 13px;
-  font-weight: 630;
-}
-.quiet:hover:not(:disabled) { background: #2e3c31; border-color: #859083; }
-.quiet:disabled { color: #819182; background: #1a251d; border-color: #38463b; }
-.help-trigger { padding-inline: 13px; }
-
-.briefing { justify-content: space-between; align-items: end; gap: 13px; padding: 31px 0 22px; }
-.kicker, .level-nav, .map-bar, .dispatch-count, .dispatch-token, .hop-progress, .station-role, .map-north {
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-}
-.kicker {
-  margin: 0 0 8px;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: .11em;
-}
-.briefing h2 { margin: 0; font-size: clamp(36px, 5.4vw, 65px); line-height: .96; font-weight: 700; letter-spacing: -.065em; }
-.description { font-size: 14px; color: var(--muted); margin: 11px 0 0; max-width: 58ch; }
-.level-nav { gap: 5px; padding-bottom: 2px; flex-wrap: wrap; }
-.level-tab {
-  height: 34px;
-  width: 34px;
-  padding: 0;
-  border-radius: 6px;
-  border: 1px solid #4a584b;
-  background: #1f2c24;
-  color: #e3e6d9;
+  background: #282749;
+  color: var(--text);
   font-size: 12px;
+  line-height: 1.2;
   font-weight: 700;
 }
-.level-tab:hover:not(:disabled) { border-color: var(--accent); }
-.level-tab[aria-current] { background: var(--accent); color: #211b0c; border-color: var(--accent); }
-.level-tab:disabled { border-color: #364239; color: #8b998b; background: #141d18; }
+.utility:hover { border-color: #d0b6f8; background: #383258; }
+.utility span { font-size: 15px; }
+.mission-row { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 22px 0 14px; }
+.mission-row h2 { margin: 0; font-size: clamp(32px, 5.3vw, 53px); line-height: .98; letter-spacing: -.065em; }
+.mission-row p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+#mission-nav { display: flex; flex-shrink: 0; gap: 5px; }
+.mission-tab { height: 34px; width: 34px; position: relative; display: grid; place-items: center; padding: 0; border: 1px solid #696289; border-radius: 8px; background: #222342; color: #dfd6f2; font-size: 13px; font-weight: 750; }
+.mission-tab[aria-current] { background: #d4b7ff; color: #231638; border-color: #d4b7ff; }
+.mission-tab:hover { border-color: #d4b7ff; }
+.mission-tab.cleared::after { content: ""; position: absolute; top: 4px; right: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
 
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(256px, .4fr); align-items: start; gap: 14px; }
-.map-card, .dispatch-card { min-width: 0; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
-.map-card { overflow: hidden; }
-.map-bar { justify-content: space-between; padding: 0 16px; min-height: 43px; border-bottom: 1px solid var(--line); gap: 9px; }
-.map-bar h3, .dispatch-header h3 { margin: 0; text-transform: uppercase; font-size: 11px; letter-spacing: .085em; font-weight: 750; }
-.map-key { color: #bfccbb; gap: 6px; font-size: 10px; }
-.map-key span {
-  display: inline-block;
-  width: 13px;
-  border-top: 1px dashed #b8c4af;
-}
-.map-key .double-key { height: 5px; margin-left: 8px; border-bottom: 1px dashed #b8c4af; }
-.board {
-  --active-packet: #f3ce78;
-  position: relative;
-  width: 100%;
-  height: clamp(337px, 39vw, 495px);
-  background: #1d2c23;
-  isolation: isolate;
-}
-#terrain, .map-grid, .stations { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map-grid {
-  pointer-events: none;
-  opacity: .24;
-  background-image: linear-gradient(to right, #c0c3b72c 1px, transparent 1px),
-    linear-gradient(to bottom, #c0c3b72c 1px, transparent 1px);
-  background-size: 9% 13%;
-}
-.map-north {
+.stage { position: relative; overflow: hidden; border: 1px solid #6e6498; border-radius: 14px; background: #191a36; box-shadow: 0 15px 70px #0a09239c; }
+.hud { display: flex; align-items: center; justify-content: space-between; padding: 7px 12px; gap: 10px; border-bottom: 1px solid #58547e; }
+.budget { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; font-size: 13px; font-weight: 770; }
+#beat-dots { display: flex; gap: 4px; }
+#beat-dots span { height: 7px; width: 7px; transform: rotate(45deg); border-radius: 1px; border: 1px solid #f7d9a6; background: #f7d9a6; }
+#beat-dots .spent { background: transparent; border-color: #797391; }
+.board { position: relative; isolation: isolate; height: clamp(255px, 37vw, 365px); background: #251d43; }
+#map, .station-layer, .token-layer, .result { position: absolute; inset: 0; width: 100%; height: 100%; }
+#map { display: block; }
+.station-layer, .token-layer { pointer-events: none; }
+.station { position: absolute; width: 0; height: 0; }
+.station-hub {
   position: absolute;
-  top: 12px;
-  right: 16px;
-  font-size: 11px;
-  line-height: 1.1;
-  text-align: center;
-  color: #a8bbab;
-  pointer-events: none;
-}
-.station {
-  color: #e5ecd9;
-  width: 45px;
-  height: 45px;
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  padding: 0;
+  width: 15px;
+  height: 15px;
   transform: translate(-50%, -50%);
+  border: 2px solid #c9c4ef;
   border-radius: 50%;
+  background: #2b2857;
+  box-shadow: 0 0 0 4px #211f456e;
+}
+.station.goal .station-hub { width: 23px; height: 23px; border-color: var(--packet); outline: 1px solid var(--packet); outline-offset: 3px; }
+.station-name {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  padding: 2px 5px 3px;
+  background: #1a1737df;
+  color: #eee9ff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.05;
+}
+
+.pip { --packet: var(--pip); --shape: 4px; }
+.dot { --packet: var(--dot); --shape: 50%; }
+.dash { --packet: var(--dash); --shape: 8px 2px; }
+.packet-icon { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: var(--shape); background: var(--packet); color: #241636; font-size: 10px; line-height: 1; font-weight: 850; flex: 0 0 auto; }
+.goal-flag { width: 12px; height: 12px; font-size: 8px; }
+.token { position: absolute; width: 23px; height: 23px; transform: translate(-50%, -50%); border: 1px solid #fff1ff; box-shadow: 0 0 0 2px #17162c, 0 0 15px var(--packet); font-size: 13px; transition: left 320ms cubic-bezier(.22,.74,.43,1), top 320ms cubic-bezier(.22,.74,.43,1); }
+.token.initial { transition: none; }
+.token.docked { background: #272048; color: var(--packet); border-color: var(--packet); box-shadow: 0 0 11px var(--packet); }
+
+.packet-roster { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 18px; row-gap: 4px; min-height: 34px; padding: 7px 8px; border-top: 1px solid #595481; }
+.packet-chip { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #e9e2f6; white-space: nowrap; }
+.packet-chip.arrived { color: var(--packet); }
+.packet-chip.arrived::after { content: "✓"; }
+
+.controls { margin-top: 10px; }
+.status { color: #e4ddef; min-height: 27px; margin: 0 1px 3px; font-size: 13px; }
+.channels { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.channel {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--channel);
+  border-radius: 10px;
+  padding: 7px 13px 8px;
+  background: var(--channel-background);
+  color: var(--text);
+  text-align: left;
   touch-action: manipulation;
 }
-.station-marker {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-  border: 2px solid #dce2ce;
-  border-radius: 50%;
-  background: #283b2d;
-  box-shadow: 0 0 0 4px #162018c7;
-}
-.station-label, .station-role {
-  position: absolute;
-  pointer-events: none;
-  width: max-content;
-  max-width: 80px;
-  text-align: center;
-  line-height: 1.1;
-}
-.station-label {
-  left: 50%;
-  top: 34px;
-  transform: translateX(-50%);
-  padding: 3px 4px;
-  border-radius: 3px;
-  background: #142019e8;
-  color: #e5ecd9;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .015em;
-}
-.station-role {
-  left: 50%;
-  bottom: 37px;
-  transform: translateX(-50%);
-  padding: 2px 4px;
-  color: #1a2217;
-  background: var(--active-packet);
-  border-radius: 3px;
-  font-size: 9px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .035em;
-}
-.station-role:empty { display: none; }
-.station.head .station-marker { border-color: #141b11; background: var(--active-packet); box-shadow: 0 0 0 2px var(--active-packet), 0 0 0 6px #142016ba; }
-.station.target .station-marker { border-color: var(--active-packet); border-radius: 2px; transform: rotate(45deg); }
-.station.target.head .station-marker { background: var(--active-packet); }
-.station[data-move="available"] .station-marker {
-  border-color: var(--active-packet);
-  box-shadow: 0 0 0 4px #15231b, 0 0 0 5px var(--active-packet);
-}
-.station[data-move="available"] .station-label { color: var(--active-packet); }
-.station:hover:not(:disabled) .station-marker, .station:focus-visible .station-marker { background: #8b9d73; }
-.station[data-move="available"]:hover .station-marker { background: var(--active-packet); }
-.board-status {
-  min-height: 49px;
-  border-top: 1px solid var(--line);
-  margin: 0;
-  padding: 14px 16px 13px;
-  font-size: 13px;
-  color: #d4dece;
-}
+.channel.amber { --channel: var(--amber); --channel-background: #4d2e35; --channel-hover: #603942; }
+.channel.cyan { --channel: var(--cyan); --channel-background: #163f54; --channel-hover: #1c526c; border-style: dashed; }
+.channel:hover:not(:disabled), .channel:focus-visible:not(:disabled) { background: var(--channel-hover); }
+.channel:active:not(:disabled) { transform: translateY(1px); }
+.channel:disabled { opacity: .58; }
+.channel-title { display: flex; align-items: center; gap: 7px; color: var(--channel); font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
+.channel-title span { font-size: 11px; }
+kbd { display: inline-grid; place-items: center; height: 20px; min-width: 20px; border: 1px solid currentColor; border-radius: 4px; font: 700 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.channel-title kbd { margin-left: auto; }
+.forecast { display: grid; gap: 4px; margin-top: 5px; }
+.preview-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; font-size: 12px; line-height: 1.1; color: #fff0f9; }
+.preview-row > span:first-child { display: flex; gap: 4px; align-items: center; }
+.preview-row > span:last-child { text-align: right; }
+.preview-row.holds { color: #dfccdc; }
+.preview-row.parked { color: #dfccdc; }
+.preview-row.delivered > span:last-child { color: #dcfaaf; font-weight: 800; }
+.best { margin: 7px 1px 0; color: var(--muted); font-size: 11px; }
 
-.dispatch-card { padding: 15px; }
-.dispatch-header { justify-content: space-between; gap: 5px; margin-bottom: 12px; min-height: 16px; }
-.dispatch-count { font-size: 11px; color: var(--muted); }
-#dispatches { display: grid; gap: 8px; }
-.dispatch {
+.result {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 9px;
-  align-items: center;
-  width: 100%;
-  min-height: 65px;
-  padding: 10px 9px;
-  text-align: left;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #1e2a23;
-  color: #e9eddf;
+  place-items: center;
+  padding: 12px;
+  background: #211639d9;
+  animation: reveal .16s ease-out both;
 }
-.dispatch[aria-pressed="true"] { border-color: var(--packet); background: #243127; }
-.dispatch:hover:not(:disabled) { border-color: var(--packet); }
-.dispatch-token { color: #18241a; background: var(--packet); border-radius: 5px; font-size: 11px; font-weight: 800; padding: 6px 4px; }
-.dispatch-name, .dispatch-summary, .dispatch-status { display: block; }
-.dispatch-name { font-size: 13px; font-weight: 710; }
-.dispatch-summary { font-size: 11px; color: var(--muted); margin-top: 3px; overflow-wrap: anywhere; }
-.dispatch-status { color: var(--packet); font-size: 10px; font-weight: 700; margin-top: 3px; }
-.dispatch-status:empty { display: none; }
-.hop-progress { color: var(--packet); font-size: 12px; font-weight: 750; white-space: nowrap; }
+.result.successful { background: #191638d9; }
+.result-card { max-width: 350px; width: 100%; padding: 16px; border: 1px solid #b196db; border-radius: 13px; background: #30244d; box-shadow: 0 12px 40px #0d0927a3; text-align: center; }
+.result-imprint { color: #ffc577; font-size: 23px; font-weight: 800; letter-spacing: .13em; }
+.result h2 { margin: 2px 0 5px; font-size: clamp(23px, 5vw, 33px); letter-spacing: -.05em; }
+.result p { margin: 0 0 12px; color: #e2d7f0; font-size: 13px; }
+.result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.next { color: #291841; background: #d7bcff; border-color: #e2ceff; }
+.next:hover { color: #221139; background: #ebdcff; }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
 
-.route-tools, .extra-tools { justify-content: space-between; gap: 6px; }
-.route-tools { margin: 11px 0; }
-.route-tools .quiet { flex: 1; }
-.transmit {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  border: 1px solid #fff0a5;
-  border-radius: 7px;
-  min-height: 45px;
-  padding: 9px 12px;
-  font-weight: 760;
-  background: var(--accent);
-  color: #251c0a;
-  text-align: left;
-}
-.transmit:hover:not(:disabled) { background: #f8dd99; }
-.transmit:disabled { color: #c1c7b4; background: #313b2e; border-color: #475343; }
-.extra-tools { margin: 8px 0 0; }
-.text-button { min-height: 36px; padding: 0 3px; color: #d7e1d2; background: transparent; border: 0; border-radius: 2px; font-size: 12px; text-decoration: underline; text-underline-offset: .2em; }
-.text-button:hover:not(:disabled) { color: var(--accent); }
-.text-button:disabled { opacity: .7; }
-.hint-text { color: #fbdda1; border-top: 1px solid #716d4d; border-radius: 3px; padding: 9px 6px 0; margin: 0; font-size: 13px; }
-footer { padding: 15px 0 25px; color: var(--muted); font-size: 12px; }
+dialog { width: min(430px, calc(100vw - 26px)); padding: 18px; color: var(--text); border: 1px solid #a185d1; border-radius: 12px; background: #2c2146; }
+dialog::backdrop { background: #0c0a21ea; }
+dialog h2 { margin: 0; font-size: 25px; letter-spacing: -.04em; }
+dialog p { margin: 10px 0; color: #ede3f8; font-size: 14px; }
+dialog form { margin-top: 13px; }
 
-dialog {
-  width: min(480px, calc(100vw - 36px));
-  border: 1px solid #67715e;
-  border-radius: 12px;
-  background: #1e2a23;
-  color: inherit;
-  padding: 25px;
+@media (max-width: 560px) {
+  .game { padding: 0 12px 12px; }
+  .masthead { min-height: 48px; }
+  .masthead h1 { font-size: 17px; gap: 5px; }
+  .brand { width: 23px; height: 23px; font-size: 19px; }
+  .subtitle { font-size: 9px; margin-left: 1px; letter-spacing: .025em; }
+  .utility { min-height: 33px; padding-inline: 7px; }
+  .mission-row { margin: 12px 0 9px; align-items: start; gap: 7px; }
+  .mission-row h2 { font-size: clamp(26px, 7.2vw, 40px); }
+  .mission-row p { font-size: 11px; margin-top: 4px; }
+  #mission-nav { gap: 4px; }
+  .mission-tab { height: 28px; width: 28px; font-size: 11px; }
+  .hud { padding: 4px 8px; }
+  .board { height: clamp(206px, 57vw, 285px); }
+  .station-name { font-size: 10px; padding-inline: 3px; }
+  .token { width: 20px; height: 20px; font-size: 11px; }
+  .packet-roster { padding: 4px 5px; gap: 3px 8px; min-height: 26px; }
+  .packet-chip { font-size: 10px; gap: 3px; }
+  .controls { margin-top: 7px; }
+  .status { min-height: 24px; margin-bottom: 3px; font-size: 11px; }
+  .channels { gap: 6px; }
+  .channel { padding: 6px 7px 7px; }
+  .channel-title { font-size: 15px; gap: 4px; }
+  .preview-row { font-size: 11px; }
+  .best { font-size: 10px; }
 }
-dialog::backdrop { background: #0a110edf; }
-dialog h2 { margin: 0 0 11px; font-size: 29px; letter-spacing: -.035em; line-height: 1; }
-dialog ol { color: #e3e8d7; padding-left: 21px; }
-dialog li, dialog p { margin-block: 0 8px; font-size: 14px; line-height: 1.45; }
-dialog p:not(.kicker) { color: #d0dccd; }
-.dialog-actions { align-items: stretch; gap: 8px; margin-top: 20px; }
-.dialog-actions .transmit { flex: 2; }
-.dialog-actions .quiet { flex: 1; }
-dialog form { margin-top: 17px; }
-
-@media (max-width: 790px) {
-  .console { padding: 0 16px; }
-  .workspace { grid-template-columns: minmax(0, 1fr) minmax(225px, .53fr); gap: 9px; }
-  .dispatch-card { padding: 10px; }
+@media (max-width: 365px) {
+  .masthead h1 { flex-wrap: wrap; }
+  .subtitle { font-size: 8px; }
+  .packet-roster { font-size: 9px; }
 }
-
-@media (max-width: 640px) {
-  .top { min-height: 58px; }
-  .briefing { align-items: start; flex-direction: column; padding: 19px 0 13px; gap: 11px; }
-  .level-nav { gap: 6px; }
-  .level-tab { width: 35px; height: 32px; }
-  .workspace { display: flex; flex-direction: column; gap: 10px; }
-  .map-card, .dispatch-card { width: 100%; }
-  .map-bar { min-height: 35px; padding: 0 10px; }
-  .board { height: clamp(278px, 63vw, 360px); }
-  .board-status { min-height: 41px; padding: 10px; font-size: 12px; }
-  .dispatch-card { padding: 12px; }
-}
-@media (max-width: 360px) {
-  .console { padding: 0 9px; }
-  .station-label { font-size: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::after, *::before { transition-duration: 0s !important; animation-duration: 0s !important; }
 }
 </style>
 </head>
 <body>
-  <main class="console">
-    <header class="top">
-      <div class="identity">
-        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-        <h1>Packet <span>Relay</span></h1>
-      </div>
-      <button id="open-help" class="quiet help-trigger" type="button">How to play</button>
+  <main class="game">
+    <header class="masthead">
+      <h1><span class="brand" aria-hidden="true">◌</span> Packet Relay<span class="subtitle">Night Channels</span></h1>
+      <button class="utility" id="help" type="button">How to play</button>
     </header>
-
-    <section class="briefing" aria-labelledby="level-title">
+    <div class="mission-row">
       <div>
-        <p id="level-kicker" class="kicker"></p>
-        <h2 id="level-title" tabindex="-1"></h2>
-        <p id="level-description" class="description"></p>
+        <h2 id="mission-name"></h2>
+        <p id="mission-description"></p>
       </div>
-      <nav id="levels" class="level-nav" aria-label="Puzzle levels"></nav>
+      <nav id="mission-nav" aria-label="Missions"></nav>
+    </div>
+
+    <section class="stage" aria-labelledby="mission-name">
+      <div class="hud">
+        <div class="budget" id="budget">
+          <span id="beat-count"></span>
+          <span id="beat-dots" aria-hidden="true"></span>
+        </div>
+        <button class="utility" id="restart" type="button" aria-keyshortcuts="R"><span aria-hidden="true">↺</span> Restart</button>
+      </div>
+      <div id="board" class="board">
+        <canvas id="map" aria-hidden="true"></canvas>
+        <div id="stations" class="station-layer" aria-hidden="true"></div>
+        <div id="tokens" class="token-layer" aria-hidden="true"></div>
+
+        <section id="result" class="result" aria-labelledby="result-title" hidden>
+          <div class="result-card">
+            <span id="result-imprint" class="result-imprint" aria-hidden="true"></span>
+            <h2 id="result-title"></h2>
+            <p id="result-note"></p>
+            <div class="result-actions">
+              <button id="replay" class="utility" type="button">Play again</button>
+              <button id="next" class="utility next" type="button">Next mission →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div id="packet-roster" class="packet-roster" aria-label="Packet locations and destinations"></div>
     </section>
 
-    <div class="workspace">
-      <section class="map-card" aria-label="Station map">
-        <div class="map-bar">
-          <h3>Station map</h3>
-          <span class="map-key"><span></span> Link <span class="double-key"></span> Two slots</span>
-        </div>
-        <div id="board" class="board">
-          <canvas id="terrain" aria-hidden="true"></canvas>
-          <div class="map-grid" aria-hidden="true"></div>
-          <div id="stations" class="stations"></div>
-          <span class="map-north" aria-hidden="true">N<br>↑</span>
-        </div>
-        <p id="board-status" class="board-status" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="dispatch-card" aria-labelledby="dispatch-title">
-        <div class="dispatch-header">
-          <h3 id="dispatch-title">Dispatches</h3>
-          <span id="dispatch-count" class="dispatch-count"></span>
-        </div>
-        <div id="dispatches"></div>
-        <div class="route-tools">
-          <button id="undo" class="quiet" type="button">Undo hop</button>
-          <button id="clear" class="quiet" type="button">Clear route</button>
-        </div>
-        <button id="transmit" class="transmit" type="button" disabled>
-          <span id="transmit-label">Transmit dispatches</span><span aria-hidden="true">↗</span>
+    <section class="controls" aria-label="Broadcast controls">
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="channels" class="channels">
+        <button class="channel amber" data-channel="amber" type="button" aria-keyshortcuts="A">
+          <span class="channel-title"><span aria-hidden="true">▲</span> Amber <kbd>A</kbd></span>
+          <span id="amber-preview" class="forecast"></span>
         </button>
-        <div class="extra-tools">
-          <button id="hint" class="text-button" type="button" aria-expanded="false" aria-controls="hint-text">Show hint</button>
-          <button id="reset" class="text-button" type="button">Reset level</button>
-        </div>
-        <p id="hint-text" class="hint-text" hidden></p>
-      </section>
-    </div>
-    <footer>Routes share link slots. A reinforced link can carry two dispatches.</footer>
+        <button class="channel cyan" data-channel="cyan" type="button" aria-keyshortcuts="C">
+          <span class="channel-title"><span aria-hidden="true">●</span> Cyan <kbd>C</kbd></span>
+          <span id="cyan-preview" class="forecast"></span>
+        </button>
+      </div>
+      <p id="best" class="best"></p>
+    </section>
   </main>
 
   <dialog id="help-dialog" aria-labelledby="help-title">
-    <h2 id="help-title">How to play</h2>
-    <ol>
-      <li>Choose a dispatch. The map marks where it starts and where it needs to arrive.</li>
-      <li>Tap a lit neighboring station to add a hop. Stay within each dispatch’s hop limit.</li>
-      <li>Each occupied link uses one slot, in either direction. Two dispatches can share a reinforced link.</li>
-      <li>Undo or clear routes as needed. When every route reaches its destination, transmit.</li>
-    </ol>
-    <p>On a keyboard, use Tab and Enter to choose any control. Arrow keys on the map move focus to the next station in that direction.</p>
-    <form method="dialog"><button class="transmit" type="submit">Back to the map</button></form>
-  </dialog>
-
-  <dialog id="result-dialog" aria-labelledby="result-title">
-    <p class="kicker" id="result-kicker"></p>
-    <h2 id="result-title"></h2>
-    <p id="result-text"></p>
-    <div class="dialog-actions">
-      <button id="keep-playing" class="transmit" type="button"></button>
-      <button id="replay" class="quiet" type="button">Replay level</button>
-    </div>
+    <h2 id="help-title">Two channels. One beat.</h2>
+    <p>Broadcast Amber or Cyan to move every packet simultaneously along a link of that channel. An arrow shows the direction. A packet holds if there is no matching outgoing link.</p>
+    <p>Read the two forecasts before choosing. Packets dock only at their own marked station and stay there for the rest of the mission.</p>
+    <p>Deliver every packet before the beats run out. Replay with fewer broadcasts to earn more stars.</p>
+    <p><kbd>A</kbd> Amber · <kbd>C</kbd> Cyan · <kbd>R</kbd> Restart</p>
+    <form method="dialog"><button class="utility next" type="submit">Back to the game</button></form>
   </dialog>
   <script type="module">
-const levels = [
+const missions = [
   {
-    name: 'First Signal',
-    cover: '01 / Orientation',
-    description: 'A dispatch is waiting at Moss. Find a two-hop route to Beacon.',
-    hint: 'A solid route uses a link. Tap the previous station or use Undo to take back a hop.',
-    stations: [
-      ['m', 'Moss', 13, 52], ['p', 'Pine', 46, 30], ['b', 'Beacon', 85, 48],
-      ['r', 'Reed', 49, 76], ['c', 'Cairn', 73, 79],
+    name: 'Two to Tango',
+    description: 'Bring Pip to Peak and Dot to Bay. Every broadcast moves both packets.',
+    limit: 5,
+    par: 4,
+    stations: {
+      w: ['Post', 14, 29], j: ['Ridge', 51, 27], p: ['Peak', 83, 25],
+      h: ['Hollow', 36, 51], s: ['Port', 13, 71], d: ['Drift', 35, 83],
+      n: ['Jetty', 60, 67], b: ['Bay', 85, 71],
+    },
+    links: {
+      w: { amber: 'j', cyan: 'h' }, j: { amber: 'p', cyan: 'h' },
+      h: { amber: 'j' }, s: { amber: 'd', cyan: 'n' },
+      d: { cyan: 'n' }, n: { cyan: 'b' },
+    },
+    packets: [
+      { name: 'Pip', start: 'w', goal: 'p' },
+      { name: 'Dot', start: 's', goal: 'b' },
     ],
-    links: [['m','p'], ['p','b'], ['m','r'], ['r','c'], ['c','b']],
-    dispatches: [{ from: 'm', to: 'b', hops: 2 }],
   },
   {
-    name: 'The Narrow Pass',
-    cover: '02 / Shared capacity',
-    description: 'Two dispatches, one narrow pass. Set both routes before transmitting.',
-    hint: 'The dispatch with only three hops needs the central pass. The other can take the long way around.',
-    stations: [
-      ['a','Aster', 13, 29], ['r','Reed', 13, 74], ['j','Juniper', 35, 43],
-      ['n','Notch', 62, 43], ['b','Beacon', 87, 25], ['l','Lumen', 87, 75],
-      ['f','Flint', 40, 79], ['s','Slate', 65, 79],
+    name: 'Counterflow',
+    description: 'Three packets are crossing in different directions. Find a rhythm that serves all three.',
+    limit: 7,
+    par: 5,
+    stations: {
+      w: ['West', 13, 51], a: ['Array', 34, 22], o: ['Outpost', 34, 78],
+      b: ['Bridge', 53, 49], n: ['Needle', 68, 24], s: ['Shore', 68, 77],
+      e: ['East', 87, 50],
+    },
+    links: {
+      w: { amber: 'a', cyan: 'o' }, a: { amber: 'n', cyan: 'b' },
+      o: { amber: 'b', cyan: 'w' }, b: { amber: 'e', cyan: 'n' },
+      n: { amber: 's', cyan: 'e' }, s: { amber: 'o', cyan: 'b' },
+      e: { amber: 's', cyan: 'b' },
+    },
+    packets: [
+      { name: 'Pip', start: 'w', goal: 'o' },
+      { name: 'Dot', start: 'e', goal: 'w' },
+      { name: 'Dash', start: 's', goal: 'b' },
     ],
-    links: [['a','j'], ['r','j'], ['j','n'], ['n','b'], ['n','l'], ['r','f'], ['f','s'], ['s','n']],
-    dispatches: [{ from: 'r', to: 'l', hops: 4 }, { from: 'a', to: 'b', hops: 3 }],
   },
   {
-    name: 'Double Span',
-    cover: '03 / Reinforced links',
-    description: 'A storm left one reinforced span across the ravine. It can handle both dispatches.',
-    hint: 'A double line marked ×2 can carry two dispatches. Everything else has only one slot.',
-    stations: [
-      ['o','Orchard', 13, 25], ['m','Moss', 13, 72], ['c','Cairn', 36, 49],
-      ['h','Haven', 64, 49], ['s','Slate', 88, 26], ['b','Beacon', 88, 73],
-      ['f','Flint', 44, 77],
+    name: 'Parallax',
+    description: 'Shortcuts fold back into the loop. Think one broadcast past the preview.',
+    limit: 9,
+    par: 7,
+    stations: {
+      w: ['West', 13, 53], n: ['Spur', 30, 24], t: ['Tarn', 66, 19],
+      e: ['Yard', 87, 49], s: ['South', 68, 79], u: ['Gully', 29, 81],
+      c: ['Core', 53, 48], v: ['Vault', 49, 69],
+    },
+    links: {
+      w: { amber: 'n', cyan: 'u' }, n: { amber: 'u', cyan: 'c' },
+      t: { amber: 'e', cyan: 'n' }, e: { amber: 's', cyan: 'c' },
+      s: { amber: 'u', cyan: 'e' }, u: { amber: 'w', cyan: 'v' },
+      c: { amber: 's', cyan: 't' }, v: { amber: 'c', cyan: 'u' },
+    },
+    packets: [
+      { name: 'Pip', start: 'w', goal: 'e' },
+      { name: 'Dot', start: 'e', goal: 'u' },
+      { name: 'Dash', start: 'u', goal: 't' },
     ],
-    links: [['o','c'], ['m','c'], ['c','h',2], ['h','s'], ['h','b'], ['m','f'], ['f','h']],
-    dispatches: [{ from: 'o', to: 'b', hops: 3 }, { from: 'm', to: 's', hops: 3 }],
-  },
-  {
-    name: 'Switchback',
-    cover: '04 / Route priority',
-    description: 'Three dispatches need the far ridge. The obvious route may belong to someone else.',
-    hint: 'Let the two shorter budgets claim their routes. Look for the switchback from Flint for the longer dispatch.',
-    stations: [
-      ['a','Aster', 12, 23], ['p','Pine', 12, 50], ['f','Flint', 12, 77],
-      ['c','Cairn', 36, 35], ['r','Reed', 36, 68], ['n','Notch', 61, 35],
-      ['s','Slate', 61, 67], ['b','Beacon', 87, 20], ['h','Haven', 87, 48],
-      ['l','Lumen', 87, 77],
-    ],
-    links: [['a','c'], ['p','c'], ['p','r'], ['f','r'], ['c','n'], ['r','s'],
-      ['c','r'], ['c','s'], ['n','s'], ['n','b'], ['s','h'], ['s','l']],
-    dispatches: [{ from: 'p', to: 'h', hops: 3 }, { from: 'f', to: 'l', hops: 5 },
-      { from: 'a', to: 'b', hops: 3 }],
-  },
-  {
-    name: 'Crosswind',
-    cover: '05 / Cross traffic',
-    description: 'Dispatches are going both directions. A link has the same slots whichever way you use it.',
-    hint: 'Try reserving the reinforced middle span for the two shorter dispatches. Send the longest one around the top.',
-    stations: [
-      ['a','Aster', 13, 24], ['m','Moss', 13, 52], ['r','Reed', 13, 80],
-      ['p','Pine', 37, 52], ['c','Cairn', 63, 52], ['b','Beacon', 87, 25],
-      ['s','Slate', 87, 55], ['l','Lumen', 87, 81], ['u','Upper', 48, 19],
-    ],
-    links: [['a','p'], ['m','p'], ['r','p'], ['p','c',2], ['c','b'], ['c','s'], ['c','l'],
-      ['a','u'], ['p','u'], ['u','b'], ['c','u']],
-    dispatches: [{ from: 'a', to: 'l', hops: 5 }, { from: 'm', to: 's', hops: 3 },
-      { from: 'b', to: 'r', hops: 3 }],
-  },
-  {
-    name: 'Last Light',
-    cover: '06 / Final dispatch',
-    description: 'The valley is going dark. Find three routes before the last links fill up.',
-    hint: 'First place the dispatch that has only three hops. Then find a route around the lower ridge for the long crossing.',
-    stations: [
-      ['m','Moss', 12, 22], ['a','Aster', 12, 50], ['f','Flint', 12, 77],
-      ['j','Juniper', 34, 26], ['n','Notch', 34, 60], ['r','Reed', 59, 27],
-      ['s','Slate', 59, 70], ['c','Cairn', 77, 56], ['h','Haven', 88, 23],
-      ['l','Lumen', 88, 82],
-    ],
-    links: [['m','j'], ['a','j'], ['a','n'], ['f','n'], ['j','r'], ['j','n'],
-      ['n','s',2], ['r','s'], ['s','c'], ['r','h'], ['r','c'], ['c','h'], ['c','l'], ['s','l']],
-    dispatches: [{ from: 'm', to: 'l', hops: 5 }, { from: 'f', to: 'h', hops: 5 },
-      { from: 'a', to: 'h', hops: 3 }],
   },
 ];
 
-/** A route reserves one slot on each undirected link it crosses. */
-function linkBetween(level, from, to) {
-  return level.links.find(([left, right]) =>
-    (left === from && right === to) || (left === to && right === from)
-  );
+const channels = ['amber', 'cyan'];
+
+function startMission(mission) {
+  return { beat: 0, positions: mission.packets.map(({ start }) => start) };
 }
 
-function freshRoutes(level) {
-  return level.dispatches.map(({ from }) => [from]);
+function missionStatus(mission, state) {
+  if (mission.packets.every(({ goal }, index) => state.positions[index] === goal)) return 'won';
+  return state.beat >= mission.limit ? 'lost' : 'active';
 }
 
-function usesLink(route, left, right) {
-  return route.some((station, index) => {
-    const next = route[index + 1];
-    return (station === left && next === right) || (station === right && next === left);
+function forecast(mission, state, channel) {
+  if (!channels.includes(channel)) throw new Error(`Unknown channel: ${channel}`);
+  return mission.packets.map(({ goal }, index) => {
+    const from = state.positions[index];
+    if (from === goal) return { from, to: from, kind: 'parked' };
+    const to = mission.links[from]?.[channel] ?? from;
+    if (to === goal) return { from, to, kind: 'delivered' };
+    return { from, to, kind: from === to ? 'holds' : 'moves' };
   });
 }
 
-function linkUsage(routes, [left, right]) {
-  return routes.flatMap((route, index) => usesLink(route, left, right) ? [index] : []);
+function broadcast(mission, state, channel) {
+  if (missionStatus(mission, state) !== 'active') return state;
+  const plan = forecast(mission, state, channel);
+  return { beat: state.beat + 1, positions: plan.map(({ to }) => to) };
 }
 
-function moveStatus(level, routes, dispatchIndex, destination) {
-  const route = routes[dispatchIndex];
-  const dispatch = level.dispatches[dispatchIndex];
-  const head = route.at(-1);
-  if (destination === head) return 'current';
-  if (destination === route.at(-2)) return 'undo';
-  if (head === dispatch.to) return 'delivered';
-  if (route.includes(destination)) return 'visited';
-
-  const link = linkBetween(level, head, destination);
-  if (!link) return 'disconnected';
-  if (route.length - 1 >= dispatch.hops) return 'budget';
-  if (linkUsage(routes, link).length >= (link[2] ?? 1)) return 'full';
-  return 'available';
-}
-
-function step(level, routes, dispatchIndex, destination) {
-  const status = moveStatus(level, routes, dispatchIndex, destination);
-  if (status === 'undo') return undo(routes, dispatchIndex);
-  if (status !== 'available') return routes;
-  return routes.map((route, index) => index === dispatchIndex ? [...route, destination] : route);
-}
-
-function undo(routes, dispatchIndex) {
-  if (routes[dispatchIndex].length === 1) return routes;
-  return routes.map((route, index) => index === dispatchIndex ? route.slice(0, -1) : route);
-}
-
-function clearRoute(routes, dispatchIndex) {
-  if (routes[dispatchIndex].length === 1) return routes;
-  return routes.map((route, index) => index === dispatchIndex ? route.slice(0, 1) : route);
-}
-
-function isComplete(level, routes) {
-  return level.dispatches.every(({ to }, index) => routes[index].at(-1) === to);
+function signalRating(mission, beat) {
+  if (beat <= mission.par) return 3;
+  return beat === mission.par + 1 ? 2 : 1;
 }
 
 
 const byId = (id) => document.getElementById(id);
-const canvas = byId('terrain');
-const map = byId('board');
-const stationLayer = byId('stations');
-const dispatchLayer = byId('dispatches');
-const status = byId('board-status');
-const levelNav = byId('levels');
-const resultDialog = byId('result-dialog');
-const helpDialog = byId('help-dialog');
+const board = byId('board');
+const canvas = byId('map');
+const help = byId('help-dialog');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const storageKey = 'packet-relay-progress-v1';
-const packetColors = ['#f3ce78', '#8ad8c4', '#c9b4ff'];
-const messages = {
-  current: 'The selected route ends here. Choose a neighboring station.',
-  delivered: 'This route has reached its destination. Undo a hop if you want to reroute it.',
-  visited: 'The route already passes through this station.',
-  disconnected: 'There is no link from the end of this route to that station.',
-  budget: 'This dispatch is out of hops. Undo a hop or clear the route.',
-  full: 'This link has no free slots. Reroute a dispatch to free room.',
-};
+const channelButtons = [...document.querySelectorAll('[data-channel]')];
+const storageKey = 'packet-relay-night-channels-best';
+const bests = loadBests();
+const packets = [
+  { glyph: 'P', className: 'pip' },
+  { glyph: 'D', className: 'dot' },
+  { glyph: 'X', className: 'dash' },
+];
+const tones = { amber: '#ffbc70', cyan: '#72e8ef' };
 
-let levelIndex = 0;
-let unlocked = loadProgress();
-let active = 0;
-let routes = [];
-let transmitting = false;
-let sent = false;
-let stationButtons = new Map();
-let stationInfo = new Map();
-let initialized = false;
+let current = 0;
+let state;
+let forecastChannel;
+let motion;
+let animation;
+let tokenEls = [];
 
-function loadProgress() {
+function loadBests() {
   try {
-    const value = Number(localStorage.getItem(storageKey));
-    return Number.isInteger(value) ? Math.max(0, Math.min(levels.length - 1, value)) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveProgress() {
-  try {
-    localStorage.setItem(storageKey, String(unlocked));
-  } catch {
-    // The game also works in browsers that block persistent storage.
-  }
-}
-
-function level() {
-  return levels[levelIndex];
-}
-
-function stationName(id) {
-  return stationInfo.get(id)[1];
-}
-
-function routePath(route) {
-  return route.map(stationName).join(' → ');
-}
-
-function setStatus(message) {
-  if (status.textContent !== message) status.textContent = message;
-}
-
-function sayWhereToGo() {
-  const dispatch = level().dispatches[active];
-  const route = routes[active];
-  if (sent) {
-    setStatus('Every dispatch arrived. Choose Replay or another unlocked level.');
-  } else if (transmitting) {
-    setStatus('Transmitting across the relay network.');
-  } else if (route.at(-1) === dispatch.to) {
-    setStatus(isComplete(level(), routes)
-      ? 'Every route is ready. Transmit the dispatches.'
-      : `P${active + 1} is ready. Select another dispatch to continue.`);
-  } else {
-    const left = dispatch.hops - route.length + 1;
-    setStatus(`P${active + 1} at ${stationName(route.at(-1))}. ${left} ${left === 1 ? 'hop' : 'hops'} left to reach ${stationName(dispatch.to)}.`);
-  }
-}
-
-function setLevel(index, focusTitle = false) {
-  levelIndex = index;
-  active = 0;
-  routes = freshRoutes(level());
-  transmitting = false;
-  sent = false;
-  stationInfo = new Map(level().stations.map((station) => [station[0], station]));
-  byId('level-kicker').textContent = level().cover;
-  byId('level-title').textContent = level().name;
-  byId('level-description').textContent = level().description;
-  const hint = byId('hint');
-  hint.setAttribute('aria-expanded', 'false');
-  hint.textContent = 'Show hint';
-  byId('hint-text').hidden = true;
-  byId('hint-text').textContent = level().hint;
-  makeStations();
-  makeDispatches();
-  renderLevelNav();
-  render();
-  sayWhereToGo();
-  if (focusTitle) byId('level-title').focus({ preventScroll: true });
-}
-
-function renderLevelNav() {
-  levelNav.replaceChildren();
-  levels.forEach((item, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'level-tab';
-    button.textContent = String(index + 1);
-    button.setAttribute('aria-label', `Level ${index + 1}, ${item.name}${index > unlocked ? ', locked' : ''}`);
-    button.disabled = index > unlocked || transmitting;
-    if (index === levelIndex) button.setAttribute('aria-current', 'step');
-    button.addEventListener('click', () => setLevel(index, true));
-    levelNav.append(button);
-  });
-}
-
-function makeStations() {
-  stationLayer.replaceChildren();
-  stationButtons = new Map();
-  for (const [id, name, x, y] of level().stations) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'station';
-    button.style.left = `${x}%`;
-    button.style.top = `${y}%`;
-
-    const marker = document.createElement('span');
-    marker.className = 'station-marker';
-    marker.setAttribute('aria-hidden', 'true');
-    const label = document.createElement('span');
-    label.className = 'station-label';
-    label.textContent = name;
-    const role = document.createElement('span');
-    role.className = 'station-role';
-    role.setAttribute('aria-hidden', 'true');
-    button.append(marker, label, role);
-    button.addEventListener('click', () => chooseStation(id));
-    button.addEventListener('keydown', (event) => arrowFocus(event, id));
-    stationButtons.set(id, { button, role });
-    stationLayer.append(button);
-  }
-}
-
-function arrowFocus(event, id) {
-  const directions = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-  const direction = directions[event.key];
-  if (!direction) return;
-  event.preventDefault();
-  const [, , x, y] = stationInfo.get(id);
-  const [dx, dy] = direction;
-  let best = Infinity;
-  let next;
-  for (const [other, , targetX, targetY] of level().stations) {
-    const horizontal = targetX - x;
-    const vertical = targetY - y;
-    const forward = horizontal * dx + vertical * dy;
-    const across = Math.abs(horizontal * dy - vertical * dx);
-    if (forward <= 0) continue;
-    const cost = forward + across * 2;
-    if (cost < best) {
-      best = cost;
-      next = other;
-    }
-  }
-  stationButtons.get(next)?.button.focus();
-}
-
-function makeDispatches() {
-  dispatchLayer.replaceChildren();
-  level().dispatches.forEach((dispatch, index) => {
-    const button = document.createElement('button');
-    button.className = 'dispatch';
-    button.type = 'button';
-    button.style.setProperty('--packet', packetColors[index]);
-    const token = document.createElement('span');
-    token.className = 'dispatch-token';
-    token.textContent = `P${index + 1}`;
-    const body = document.createElement('span');
-    body.className = 'dispatch-body';
-    const title = document.createElement('span');
-    title.className = 'dispatch-name';
-    title.textContent = `${stationName(dispatch.from)} → ${stationName(dispatch.to)}`;
-    const summary = document.createElement('span');
-    summary.className = 'dispatch-summary';
-    const routeStatus = document.createElement('span');
-    routeStatus.className = 'dispatch-status';
-    body.append(title, summary, routeStatus);
-    const progress = document.createElement('span');
-    progress.className = 'hop-progress';
-    button.append(token, body, progress);
-    button.addEventListener('click', () => {
-      if (transmitting) return;
-      active = index;
-      render();
-      sayWhereToGo();
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    return missions.map((mission, index) => {
+      const score = stored?.[index];
+      return Number.isInteger(score) && score >= mission.par && score <= mission.limit ? score : null;
     });
-    dispatchLayer.append(button);
-  });
+  } catch {
+    return missions.map(() => null);
+  }
 }
 
-function chooseStation(id) {
-  if (transmitting || sent) return;
-  const result = moveStatus(level(), routes, active, id);
-  if (result !== 'available' && result !== 'undo') {
-    setStatus(messages[result]);
-    return;
+function recordBest() {
+  if (bests[current] && bests[current] <= state.beat) return;
+  bests[current] = state.beat;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(bests));
+  } catch {
+    // Session records still work when the browser disallows persistence.
+  }
+}
+
+function mission() {
+  return missions[current];
+}
+
+function nameOf(station) {
+  return mission().stations[station][0];
+}
+
+function pointOf(station) {
+  return mission().stations[station].slice(1);
+}
+
+function marker(index) {
+  const item = document.createElement('span');
+  item.className = `packet-icon ${packets[index].className}`;
+  item.textContent = packets[index].glyph;
+  item.setAttribute('aria-hidden', 'true');
+  return item;
+}
+
+function location(element, [x, y]) {
+  element.style.left = `${x}%`;
+  element.style.top = `${y}%`;
+}
+
+function loadMission(index) {
+  clearTimeout(animation);
+  current = index;
+  state = startMission(mission());
+  motion = undefined;
+  forecastChannel = undefined;
+  board.removeAttribute('data-pulse');
+  byId('result').hidden = true;
+  byId('mission-name').textContent = mission().name;
+  byId('mission-description').textContent = mission().description;
+  byId('status').textContent = 'Choose a broadcast. Every packet moves on the same beat.';
+  buildBoard();
+  buildNavigation();
+  render();
+}
+
+function buildBoard() {
+  const stations = byId('stations');
+  const tokens = byId('tokens');
+  stations.replaceChildren();
+  tokens.replaceChildren();
+  for (const [id, [name, x, y]] of Object.entries(mission().stations)) {
+    const node = document.createElement('div');
+    const goal = mission().packets.findIndex((packet) => packet.goal === id);
+    node.className = `station${goal < 0 ? '' : ' goal ' + packets[goal].className}`;
+    location(node, [x, y]);
+    const label = document.createElement('span');
+    label.className = 'station-name';
+    label.textContent = name;
+    const hub = document.createElement('span');
+    hub.className = 'station-hub';
+    if (goal >= 0) {
+      const flag = marker(goal);
+      flag.classList.add('goal-flag');
+      flag.title = `Destination for ${mission().packets[goal].name}`;
+      label.prepend(flag);
+    }
+    node.append(hub, label);
+    stations.append(node);
   }
 
-  routes = step(level(), routes, active, id);
-  render();
-  sayWhereToGo();
-}
-
-function editRoute(edit) {
-  routes = edit(routes, active);
-  render();
-  sayWhereToGo();
-}
-
-function renderStations() {
-  const dispatch = level().dispatches[active];
-  const current = routes[active].at(-1);
-  map.style.setProperty('--active-packet', packetColors[active]);
-  stationButtons.forEach(({ button, role }, id) => {
-    const result = moveStatus(level(), routes, active, id);
-    button.dataset.move = result;
-    button.classList.toggle('target', id === dispatch.to);
-    button.classList.toggle('head', id === current);
-    button.classList.toggle('source', id === dispatch.from);
-    button.disabled = transmitting;
-    const tags = [];
-    if (id === dispatch.to) tags.push('destination');
-    if (id === dispatch.from) tags.push('source');
-    if (id === current) tags.push('current');
-    if (result === 'available' && !sent) tags.push('available hop');
-    if (result === 'undo' && !sent) tags.push('undo one hop');
-    const roleText = id === dispatch.to ? 'Goal' : id === current ? 'Here' : id === dispatch.from ? 'Start' : '';
-    role.textContent = roleText;
-    button.setAttribute('aria-label', [stationName(id), ...tags].join(', '));
+  tokenEls = mission().packets.map((_, index) => {
+    const token = marker(index);
+    token.classList.add('token', 'initial');
+    tokens.append(token);
+    return token;
   });
+
+  placeTokens();
+  // Establish an initial layout so switching missions or restarting never animates from a stale board.
+  tokens.getBoundingClientRect();
+  tokenEls.forEach((token) => token.classList.remove('initial'));
 }
 
-function renderDispatches() {
-  const count = routes.filter((route, index) => route.at(-1) === level().dispatches[index].to).length;
-  byId('dispatch-count').textContent = `${count}/${routes.length} ready`;
-
-  for (const [index, button] of [...dispatchLayer.children].entries()) {
-    const dispatch = level().dispatches[index];
-    const path = routes[index];
-    const complete = path.at(-1) === dispatch.to;
-    const used = path.length - 1;
-    const summary = used ? routePath(path) : 'Waiting for route';
-    const routeStatus = complete ? (sent ? 'Delivered' : 'Route ready') : '';
-    button.setAttribute('aria-pressed', String(index === active));
-    button.disabled = transmitting;
-    button.querySelector('.dispatch-summary').textContent = summary;
-    button.querySelector('.dispatch-status').textContent = routeStatus;
-    button.querySelector('.hop-progress').textContent = `${used}/${dispatch.hops}`;
-    button.setAttribute('aria-label', `P${index + 1}, ${stationName(dispatch.from)} to ${stationName(dispatch.to)}, ${used} of ${dispatch.hops} hops, ${summary}${routeStatus ? ', ' + routeStatus : ''}`);
+function placeTokens() {
+  for (const [index, id] of state.positions.entries()) {
+    const here = state.positions.flatMap((station, other) => station === id ? [other] : []);
+    const [x, y] = pointOf(id);
+    const slot = here.indexOf(index);
+    const token = tokenEls[index];
+    location(token, [x + (slot - (here.length - 1) / 2) * 4.5, y - (here.length > 1 ? 2 : 0)]);
+    token.classList.toggle('docked', id === mission().packets[index].goal);
   }
+}
 
-  const canEdit = !transmitting && !sent && routes[active].length > 1;
-  byId('undo').disabled = !canEdit;
-  byId('clear').disabled = !canEdit;
-  byId('reset').disabled = transmitting;
-  byId('transmit').disabled = transmitting || sent || !isComplete(level(), routes);
-  byId('transmit-label').textContent = transmitting ? 'Transmitting…' : sent ? 'Dispatches delivered' :
-    `Transmit ${routes.length === 1 ? 'dispatch' : 'dispatches'}`;
+function buildNavigation() {
+  const nav = byId('mission-nav');
+  nav.replaceChildren(...missions.map((item, index) => {
+    const button = document.createElement('button');
+    button.className = 'mission-tab';
+    button.type = 'button';
+    button.textContent = String(index + 1);
+    button.title = item.name;
+    button.setAttribute('aria-label', `Mission ${index + 1}, ${item.name}${bests[index] ? ', cleared' : ''}`);
+    if (index === current) button.setAttribute('aria-current', 'step');
+    if (bests[index]) button.classList.add('cleared');
+    button.addEventListener('click', () => {
+      loadMission(index);
+      byId('mission-nav').children[index].focus({ preventScroll: true });
+    });
+    return button;
+  }));
+}
+
+function setRoster() {
+  const roster = byId('packet-roster');
+  roster.replaceChildren(...mission().packets.map((packet, index) => {
+    const chip = document.createElement('div');
+    const currentStation = state.positions[index];
+    const docked = currentStation === packet.goal;
+    chip.className = `packet-chip ${packets[index].className}${docked ? ' arrived' : ''}`;
+    const label = document.createElement('span');
+    label.textContent = docked ? `${packet.name} docked at ${nameOf(packet.goal)}`
+      : `${packet.name}: ${nameOf(currentStation)} → ${nameOf(packet.goal)}`;
+    chip.append(marker(index), label);
+    return chip;
+  }));
+}
+
+function forecastText(move) {
+  if (move.kind === 'parked') return 'docked';
+  if (move.kind === 'holds') return 'holds';
+  return `→ ${nameOf(move.to)}${move.kind === 'delivered' ? ' ✓' : ''}`;
 }
 
 function render() {
-  renderStations();
-  renderDispatches();
-  if (initialized) paintBoard();
+  const remaining = mission().limit - state.beat;
+  byId('beat-count').textContent = `${remaining} ${remaining === 1 ? 'beat' : 'beats'} left`;
+  byId('beat-dots').replaceChildren(...Array.from({ length: mission().limit }, (_, i) => {
+    const dot = document.createElement('span');
+    if (i >= remaining) dot.className = 'spent';
+    return dot;
+  }));
+
+  const won = missionStatus(mission(), state) === 'won';
+  const ended = won || remaining === 0;
+  channelButtons.forEach((button) => {
+    const { channel } = button.dataset;
+    const preview = byId(`${channel}-preview`);
+    preview.replaceChildren(...forecast(mission(), state, channel).map((move, index) => {
+      const item = document.createElement('span');
+      item.className = `preview-row ${move.kind}`;
+      const packet = document.createElement('span');
+      packet.append(marker(index), document.createTextNode(mission().packets[index].name));
+      const prediction = document.createElement('span');
+      prediction.textContent = forecastText(move);
+      if (move.kind === 'delivered') prediction.setAttribute('aria-label', `docks at ${nameOf(move.to)}`);
+      item.append(packet, prediction);
+      return item;
+    }));
+    button.disabled = ended;
+  });
+
+  setRoster();
+  placeTokens();
+  const score = bests[current];
+  byId('best').textContent = score ? `Best: ${score} beats · ${'★'.repeat(signalRating(mission(), score))}` :
+    `Three stars in ${mission().par} beats`;
+  paintBoard();
 }
 
-function traceContour(context, w, h, rise, component) {
-  context.beginPath();
-  for (let x = 0; x <= w + 12; x += 6) {
-    const phase = x / w;
-    const y = rise * h + Math.sin(phase * 7.1 + rise * 4 + component) * h * .1 +
-      Math.sin(phase * 15.5 + rise * 7) * h * .025;
-    if (x === 0) context.moveTo(x, y);
-    else context.lineTo(x, y);
-  }
-  context.stroke();
+function broadcastFeedback(chosenChannel, plan) {
+  const name = chosenChannel === 'amber' ? 'Amber' : 'Cyan';
+  const phrases = plan.flatMap((move, index) => {
+    const packet = mission().packets[index].name;
+    if (move.kind === 'parked') return [];
+    if (move.kind === 'holds') return [`${packet} held at ${nameOf(move.from)}`];
+    const verb = move.kind === 'delivered' ? 'docked at' : 'moved to';
+    return [`${packet} ${verb} ${nameOf(move.to)}`];
+  });
+  return `${name}: ${phrases.join(' · ')}.`;
 }
 
-function drawLand(context, w, h) {
-  context.fillStyle = '#182620';
-  context.fillRect(0, 0, w, h);
-  const glow = context.createRadialGradient(w * .74, h * .17, 3, w * .74, h * .17, w * .83);
-  glow.addColorStop(0, '#28382c');
-  glow.addColorStop(1, '#13201b');
-  context.fillStyle = glow;
-  context.fillRect(0, 0, w, h);
-  context.lineWidth = 1;
-  for (let line = -2; line < 33; line += 1) {
-    context.strokeStyle = line % 5 === 0 ? '#abb59632' : '#abb5961b';
-    traceContour(context, w, h, line / 28, levelIndex * .31);
-  }
-
-  context.beginPath();
-  context.moveTo(w * .65, -10);
-  context.bezierCurveTo(w * .85, h * .23, w * .41, h * .4, w * .47, h * .65);
-  context.bezierCurveTo(w * .51, h * .87, w * .34, h * .92, w * .3, h + 8);
-  context.strokeStyle = '#0f1b1acc';
-  context.lineWidth = Math.max(w * .12, 29);
-  context.stroke();
-  context.strokeStyle = '#35524977';
-  context.lineWidth = Math.max(w * .076, 23);
-  context.stroke();
-  context.strokeStyle = '#5d877d33';
-  context.lineWidth = 1;
-  context.stroke();
+function play(channel) {
+  if (motion || missionStatus(mission(), state) !== 'active') return;
+  const plan = forecast(mission(), state, channel);
+  state = broadcast(mission(), state, channel);
+  if (missionStatus(mission(), state) === 'won') recordBest();
+  byId('status').textContent = broadcastFeedback(channel, plan);
+  motion = { channel, plan };
+  board.dataset.pulse = channel;
+  render();
+  if (reducedMotion.matches) settle();
+  else animation = setTimeout(settle, 360);
 }
 
-function line(context, start, end, color, width, dashed = false) {
-  context.strokeStyle = color;
-  context.lineWidth = width;
+function settle() {
+  motion = undefined;
+  board.removeAttribute('data-pulse');
+  paintBoard();
+  const outcome = missionStatus(mission(), state);
+  if (outcome === 'active') return;
+  const won = outcome === 'won';
+  const stamp = won ? '★'.repeat(signalRating(mission(), state.beat)) : '×';
+  byId('result-imprint').textContent = stamp;
+  byId('result').classList.toggle('successful', won);
+  byId('result-title').textContent = won ? 'All packets delivered' : 'Out of beats';
+  byId('result-note').textContent = won ? `${state.beat} broadcasts · ${stamp.length} of 3 stars` :
+    'The undelivered packets need a different broadcast order.';
+  const feedback = byId('status');
+  feedback.textContent = `${feedback.textContent} ${byId('result-title').textContent}.`;
+  byId('next').hidden = !won || current === missions.length - 1;
+  byId('result').hidden = false;
+  if (!help.open) byId(won && !byId('next').hidden ? 'next' : 'replay').focus({ preventScroll: true });
+  if (won) buildNavigation();
+}
+
+function pathFor(start, end, curved) {
+  const [sx, sy] = start;
+  const [ex, ey] = end;
+  const dx = ex - sx;
+  const dy = ey - sy;
+  const length = Math.hypot(dx, dy);
+  const bend = curved ? Math.min(length / 3, 21) : 0;
+  return [start, [(sx + ex) / 2 - dy * bend / length, (sy + ey) / 2 + dx * bend / length], end];
+}
+
+function at(path, t) {
+  const u = 1 - t;
+  return path[0].map((_, coordinate) => u * u * path[0][coordinate] +
+    2 * u * t * path[1][coordinate] + t * t * path[2][coordinate]);
+}
+
+function drawLink(context, path, channel, highlighted) {
+  const [start, middle, end] = path;
   context.lineCap = 'round';
-  context.setLineDash(dashed ? [3, 5] : []);
+  context.strokeStyle = tones[channel];
+  context.lineWidth = highlighted ? 3 : 1.4;
+  context.globalAlpha = highlighted ? .95 : .62;
+  context.setLineDash(channel === 'cyan' ? [3, 5] : []);
   context.beginPath();
   context.moveTo(...start);
-  context.lineTo(...end);
+  context.quadraticCurveTo(...middle, ...end);
   context.stroke();
   context.setLineDash([]);
+
+  const tip = at(path, .64);
+  const before = at(path, .57);
+  const direction = Math.atan2(tip[1] - before[1], tip[0] - before[0]);
+  const arrowSize = highlighted ? 8 : 6;
+  context.fillStyle = tones[channel];
+  context.globalAlpha = 1;
+  context.beginPath();
+  context.moveTo(...tip);
+  context.lineTo(tip[0] - Math.cos(direction - .57) * arrowSize, tip[1] - Math.sin(direction - .57) * arrowSize);
+  context.lineTo(tip[0] - Math.cos(direction + .57) * arrowSize, tip[1] - Math.sin(direction + .57) * arrowSize);
+  context.closePath();
+  context.fill();
 }
 
-function paintBoard(pulse = -1) {
-  const w = map.clientWidth;
-  const h = map.clientHeight;
-  if (!w || !h) return;
+function landscape(context, width, height) {
+  const sky = context.createLinearGradient(0, 0, width * .3, height);
+  sky.addColorStop(0, '#1a1b43');
+  sky.addColorStop(.56, '#25234e');
+  sky.addColorStop(1, '#141938');
+  context.fillStyle = sky;
+  context.fillRect(0, 0, width, height);
+
+  const moonX = width * .84;
+  const moonY = height * .19;
+  const moonR = Math.min(width * .11, 84);
+  const glow = context.createRadialGradient(moonX, moonY, 0, moonX, moonY, moonR * 2.1);
+  glow.addColorStop(0, '#ab83fa45');
+  glow.addColorStop(1, '#a35bff00');
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+
+  for (let i = 0; i < 47; i += 1) {
+    context.fillStyle = i % 6 === 0 ? '#ffefe07c' : '#c3c0ff39';
+    const x = ((i * 103 + current * 37) % 487) / 487 * width;
+    const y = ((i * 31 + 17) % 257) / 257 * height;
+    context.fillRect(x, y, i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1);
+  }
+
+  context.strokeStyle = '#b39ae727';
+  context.lineWidth = 1;
+  for (let ring = 0; ring < 4; ring += 1) {
+    context.beginPath();
+    context.arc(moonX, moonY, moonR + ring * 12, 0, Math.PI * 2);
+    context.stroke();
+  }
+
+  for (let layer = 0; layer < 3; layer += 1) {
+    const offset = current * .8 + layer * .8;
+    context.fillStyle = ['#45406c60', '#27294c', '#191e3b'][layer];
+    context.beginPath();
+    context.moveTo(0, height);
+    for (let x = 0; x <= width + 9; x += 6) {
+      const phase = x * 8 / width + offset;
+      const y = height * (.58 + layer * .125) +
+        (Math.cos(phase) * .1 + Math.sin(phase * 2.3) * .04) * height;
+      context.lineTo(x, y);
+    }
+    context.lineTo(width, height);
+    context.closePath();
+    context.fill();
+  }
+}
+
+function paintBoard() {
+  if (!state) return;
+  const width = board.clientWidth;
+  const height = board.clientHeight;
+  if (!width || !height) return;
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const width = Math.round(w * ratio);
-  const height = Math.round(h * ratio);
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
+  if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
   }
   const context = canvas.getContext('2d');
   if (!context) return;
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  drawLand(context, w, h);
-  const point = (id) => {
-    const [, , x, y] = stationInfo.get(id);
-    return [x * w / 100, y * h / 100];
+  landscape(context, width, height);
+  const scaled = (id) => {
+    const [x, y] = pointOf(id);
+    return [x * width / 100, y * height / 100];
   };
 
-  for (const link of level().links) {
-    const [a, b, capacity] = link;
-    const start = point(a);
-    const end = point(b);
-    const occupied = linkUsage(routes, link);
-    const vector = [end[0] - start[0], end[1] - start[1]];
-    const distance = Math.hypot(...vector);
-    const offset = [(-vector[1] / distance) * 3.2, (vector[0] / distance) * 3.2];
-    const pair = capacity === 2;
-    const laneCount = pair ? 2 : 1;
-
-    for (let lane = 0; lane < laneCount; lane += 1) {
-      const sign = pair ? lane * 2 - 1 : 0;
-      const laneStart = [start[0] + sign * offset[0], start[1] + sign * offset[1]];
-      const laneEnd = [end[0] + sign * offset[0], end[1] + sign * offset[1]];
-      const owner = occupied[lane];
-      line(context, laneStart, laneEnd, '#111814', owner !== undefined ? 7 : 4);
-      line(context, laneStart, laneEnd, owner !== undefined ? packetColors[owner] : '#a9ba9c9c',
-        owner !== undefined ? 3 : 1.45, owner === undefined);
-    }
-
-    if (pair) {
-      const x = (start[0] + end[0]) / 2;
-      const y = (start[1] + end[1]) / 2 - 13;
-      context.fillStyle = '#15231c';
-      context.fillRect(x - 10, y - 8, 20, 13);
-      context.fillStyle = '#b8c4af';
-      context.font = 'bold 10px system-ui';
-      context.textAlign = 'center';
-      context.fillText('×2', x, y + 2);
-    }
+  const channel = motion?.channel ?? forecastChannel;
+  const plan = motion?.plan ?? (channel ? forecast(mission(), state, channel) : []);
+  const highlighted = plan.filter(({ from, to }) => from !== to);
+  const edges = Object.entries(mission().links).flatMap(([from, directions]) =>
+    Object.entries(directions).map(([kind, to]) => ({ from, to, kind }))
+  );
+  for (const { from, to, kind } of edges) {
+    const path = pathFor(scaled(from), scaled(to), Object.values(mission().links[to] ?? {}).includes(from));
+    drawLink(context, path, kind, false);
   }
-
-  if (pulse >= 0) {
-    for (const [index, route] of routes.entries()) {
-      const progress = pulse * (route.length - 1);
-      const segment = Math.min(route.length - 2, Math.floor(progress));
-      const start = point(route[segment]);
-      const end = point(route[segment + 1]);
-      const fraction = progress - segment;
-      context.beginPath();
-      context.arc(start[0] + (end[0] - start[0]) * fraction, start[1] + (end[1] - start[1]) * fraction, 5, 0, Math.PI * 2);
-      context.fillStyle = '#fff3d0';
-      context.shadowColor = packetColors[index];
-      context.shadowBlur = 11;
-      context.fill();
-      context.shadowBlur = 0;
-    }
+  for (const { from, to } of highlighted) {
+    const path = pathFor(scaled(from), scaled(to), Object.values(mission().links[to] ?? {}).includes(from));
+    drawLink(context, path, channel, true);
   }
 }
 
-function transmit() {
-  if (transmitting || sent || !isComplete(level(), routes)) return;
-  if (helpDialog.open) helpDialog.close();
-  transmitting = true;
-  renderLevelNav();
-  render();
-  sayWhereToGo();
-
-  if (reducedMotion.matches) {
-    finishTransmission();
-    return;
-  }
-
-  let start;
-  function animate(time) {
-    start ??= time;
-    const progress = Math.min(1, (time - start) / 660);
-    paintBoard(progress);
-    if (progress < 1) requestAnimationFrame(animate);
-    else finishTransmission();
-  }
-  requestAnimationFrame(animate);
+for (const button of channelButtons) {
+  const { channel } = button.dataset;
+  button.addEventListener('click', () => play(channel));
+  const showPreview = () => { if (!button.disabled) { forecastChannel = channel; paintBoard(); } };
+  const clearPreview = () => { if (forecastChannel === channel) { forecastChannel = undefined; paintBoard(); } };
+  button.addEventListener('pointerenter', showPreview);
+  button.addEventListener('focus', showPreview);
+  button.addEventListener('pointerleave', clearPreview);
+  button.addEventListener('blur', clearPreview);
 }
-
-function finishTransmission() {
-  transmitting = false;
-  sent = true;
-  unlocked = Math.min(levels.length - 1, Math.max(unlocked, levelIndex + 1));
-  saveProgress();
-  renderLevelNav();
-  render();
-  sayWhereToGo();
-
-  const finalLevel = levelIndex === levels.length - 1;
-  byId('result-kicker').textContent = finalLevel ? 'Network restored' : `Level ${levelIndex + 1} complete`;
-  byId('result-title').textContent = finalLevel ? 'The valley is back online.' : 'Signal received.';
-  byId('result-text').textContent = finalLevel
-    ? 'All six maps are open if you’d like to try a different route.'
-    : `Every dispatch reached its destination. ${levels[levelIndex + 1].name} is now open.`;
-  byId('keep-playing').textContent = finalLevel ? 'Back to the map' : 'Next level';
-  if (helpDialog.open) helpDialog.close();
-  resultDialog.showModal();
-  byId('keep-playing').focus();
-}
-
-byId('open-help').addEventListener('click', () => helpDialog.showModal());
-byId('undo').addEventListener('click', () => editRoute(undo));
-byId('clear').addEventListener('click', () => editRoute(clearRoute));
-byId('reset').addEventListener('click', () => setLevel(levelIndex, true));
-byId('transmit').addEventListener('click', transmit);
-byId('hint').addEventListener('click', (event) => {
-  const hint = byId('hint-text');
-  hint.hidden = !hint.hidden;
-  event.currentTarget.textContent = hint.hidden ? 'Show hint' : 'Hide hint';
-  event.currentTarget.setAttribute('aria-expanded', String(!hint.hidden));
-});
-byId('keep-playing').addEventListener('click', () => {
-  resultDialog.close();
-  if (levelIndex < levels.length - 1) setLevel(levelIndex + 1, true);
-  else byId('level-title').focus({ preventScroll: true });
-});
+byId('restart').addEventListener('click', () => loadMission(current));
+byId('help').addEventListener('click', () => help.showModal());
 byId('replay').addEventListener('click', () => {
-  resultDialog.close();
-  setLevel(levelIndex, true);
+  loadMission(current);
+  channelButtons[0].focus({ preventScroll: true });
 });
-resultDialog.addEventListener('close', () => byId('level-title').focus({ preventScroll: true }));
-new ResizeObserver(() => { if (initialized && !transmitting) paintBoard(); }).observe(map);
-setLevel(0);
-initialized = true;
-paintBoard();
+byId('next').addEventListener('click', () => {
+  loadMission(current + 1);
+  channelButtons[0].focus({ preventScroll: true });
+});
+document.addEventListener('keydown', (event) => {
+  if (help.open || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (!['a', 'c', 'r'].includes(key)) return;
+  event.preventDefault();
+  if (key === 'r') loadMission(current);
+  else play(key === 'a' ? 'amber' : 'cyan');
+});
+new ResizeObserver(paintBoard).observe(board);
+loadMission(0);
 </script>
 </body>
 </html>

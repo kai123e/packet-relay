@@ -1,4 +1,4 @@
-# Signal Shift development plan
+# Packet Relay: Night Channels development plan
 
 1. Preserve the original Packet Relay revision and create a new gameplay branch.
 2. Author an immutable simultaneous-movement engine and three directed relay graphs. Enumerate win sequences to tune deadlines, compare both opening choices, and prove the later puzzles are deeper.

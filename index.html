@@ -3,88 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101715">
-  <meta name="description" content="Route dispatches across a mountain relay network in a six-level browser puzzle.">
-  <title>Packet Relay</title>
+  <meta name="theme-color" content="#101126">
+  <meta name="description" content="Two channels move every packet at once. A three-mission browser puzzle.">
+  <title>Packet Relay: Night Channels</title>
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
-  <main class="console">
-    <header class="top">
-      <div class="identity">
-        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-        <h1>Packet <span>Relay</span></h1>
-      </div>
-      <button id="open-help" class="quiet help-trigger" type="button">How to play</button>
+  <main class="game">
+    <header class="masthead">
+      <h1><span class="brand" aria-hidden="true">◌</span> Packet Relay<span class="subtitle">Night Channels</span></h1>
+      <button class="utility" id="help" type="button">How to play</button>
     </header>
-
-    <section class="briefing" aria-labelledby="level-title">
+    <div class="mission-row">
       <div>
-        <p id="level-kicker" class="kicker"></p>
-        <h2 id="level-title" tabindex="-1"></h2>
-        <p id="level-description" class="description"></p>
+        <h2 id="mission-name"></h2>
+        <p id="mission-description"></p>
       </div>
-      <nav id="levels" class="level-nav" aria-label="Puzzle levels"></nav>
+      <nav id="mission-nav" aria-label="Missions"></nav>
+    </div>
+
+    <section class="stage" aria-labelledby="mission-name">
+      <div class="hud">
+        <div class="budget" id="budget">
+          <span id="beat-count"></span>
+          <span id="beat-dots" aria-hidden="true"></span>
+        </div>
+        <button class="utility" id="restart" type="button" aria-keyshortcuts="R"><span aria-hidden="true">↺</span> Restart</button>
+      </div>
+      <div id="board" class="board">
+        <canvas id="map" aria-hidden="true"></canvas>
+        <div id="stations" class="station-layer" aria-hidden="true"></div>
+        <div id="tokens" class="token-layer" aria-hidden="true"></div>
+
+        <section id="result" class="result" aria-labelledby="result-title" hidden>
+          <div class="result-card">
+            <span id="result-imprint" class="result-imprint" aria-hidden="true"></span>
+            <h2 id="result-title"></h2>
+            <p id="result-note"></p>
+            <div class="result-actions">
+              <button id="replay" class="utility" type="button">Play again</button>
+              <button id="next" class="utility next" type="button">Next mission →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div id="packet-roster" class="packet-roster" aria-label="Packet locations and destinations"></div>
     </section>
 
-    <div class="workspace">
-      <section class="map-card" aria-label="Station map">
-        <div class="map-bar">
-          <h3>Station map</h3>
-          <span class="map-key"><span></span> Link <span class="double-key"></span> Two slots</span>
-        </div>
-        <div id="board" class="board">
-          <canvas id="terrain" aria-hidden="true"></canvas>
-          <div class="map-grid" aria-hidden="true"></div>
-          <div id="stations" class="stations"></div>
-          <span class="map-north" aria-hidden="true">N<br>↑</span>
-        </div>
-        <p id="board-status" class="board-status" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="dispatch-card" aria-labelledby="dispatch-title">
-        <div class="dispatch-header">
-          <h3 id="dispatch-title">Dispatches</h3>
-          <span id="dispatch-count" class="dispatch-count"></span>
-        </div>
-        <div id="dispatches"></div>
-        <div class="route-tools">
-          <button id="undo" class="quiet" type="button">Undo hop</button>
-          <button id="clear" class="quiet" type="button">Clear route</button>
-        </div>
-        <button id="transmit" class="transmit" type="button" disabled>
-          <span id="transmit-label">Transmit dispatches</span><span aria-hidden="true">↗</span>
+    <section class="controls" aria-label="Broadcast controls">
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="channels" class="channels">
+        <button class="channel amber" data-channel="amber" type="button" aria-keyshortcuts="A">
+          <span class="channel-title"><span aria-hidden="true">▲</span> Amber <kbd>A</kbd></span>
+          <span id="amber-preview" class="forecast"></span>
         </button>
-        <div class="extra-tools">
-          <button id="hint" class="text-button" type="button" aria-expanded="false" aria-controls="hint-text">Show hint</button>
-          <button id="reset" class="text-button" type="button">Reset level</button>
-        </div>
-        <p id="hint-text" class="hint-text" hidden></p>
-      </section>
-    </div>
-    <footer>Routes share link slots. A reinforced link can carry two dispatches.</footer>
+        <button class="channel cyan" data-channel="cyan" type="button" aria-keyshortcuts="C">
+          <span class="channel-title"><span aria-hidden="true">●</span> Cyan <kbd>C</kbd></span>
+          <span id="cyan-preview" class="forecast"></span>
+        </button>
+      </div>
+      <p id="best" class="best"></p>
+    </section>
   </main>
 
   <dialog id="help-dialog" aria-labelledby="help-title">
-    <h2 id="help-title">How to play</h2>
-    <ol>
-      <li>Choose a dispatch. The map marks where it starts and where it needs to arrive.</li>
-      <li>Tap a lit neighboring station to add a hop. Stay within each dispatch’s hop limit.</li>
-      <li>Each occupied link uses one slot, in either direction. Two dispatches can share a reinforced link.</li>
-      <li>Undo or clear routes as needed. When every route reaches its destination, transmit.</li>
-    </ol>
-    <p>On a keyboard, use Tab and Enter to choose any control. Arrow keys on the map move focus to the next station in that direction.</p>
-    <form method="dialog"><button class="transmit" type="submit">Back to the map</button></form>
-  </dialog>
-
-  <dialog id="result-dialog" aria-labelledby="result-title">
-    <p class="kicker" id="result-kicker"></p>
-    <h2 id="result-title"></h2>
-    <p id="result-text"></p>
-    <div class="dialog-actions">
-      <button id="keep-playing" class="transmit" type="button"></button>
-      <button id="replay" class="quiet" type="button">Replay level</button>
-    </div>
+    <h2 id="help-title">Two channels. One beat.</h2>
+    <p>Broadcast Amber or Cyan to move every packet simultaneously along a link of that channel. An arrow shows the direction. A packet holds if there is no matching outgoing link.</p>
+    <p>Read the two forecasts before choosing. Packets dock only at their own marked station and stay there for the rest of the mission.</p>
+    <p>Deliver every packet before the beats run out. Replay with fewer broadcasts to earn more stars.</p>
+    <p><kbd>A</kbd> Amber · <kbd>C</kbd> Cyan · <kbd>R</kbd> Restart</p>
+    <form method="dialog"><button class="utility next" type="submit">Back to the game</button></form>
   </dialog>
   <script type="module" src="src/game.mjs"></script>
 </body>

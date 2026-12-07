@@ -1,6 +1,6 @@
-# Signal Shift product requirements
+# Packet Relay: Night Channels product requirements
 
-Signal Shift is a turn-based browser puzzle. Two radio broadcasts send every undelivered packet along the corresponding outgoing link on its current relay, or make it hold when there is no such link. Every packet moves on the same beat. Reaching its own target parks a packet for the rest of the mission.
+Packet Relay: Night Channels is a turn-based browser puzzle. Two radio broadcasts send every undelivered packet along the corresponding outgoing link on its current relay, or make it hold when there is no such link. Every packet moves on the same beat. Reaching its own target parks a packet for the rest of the mission.
 
 ## Player loop
 
