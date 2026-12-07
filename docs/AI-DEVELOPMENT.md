@@ -1,17 +1,16 @@
 # AI development record
 
-The development and implementation role was carried out by a Codex AI development agent. The role wrote the requirements, plan, six fictional maps, game engine, browser source, artwork rendered through CSS and Canvas, automated tests, build script and build output. The repository's `AI Development Agent` identity labels those commits. The role rebuilt and tested each production change before committing it.
+The Codex AI development agent authored the production source for Night Channels, including the simultaneous broadcast engine, puzzle graphs, original Canvas artwork and browser interface. It also authored the requirements, plan, tests and generated offline build. Its `AI Development Agent` Git identity labels the builder's commits. The user requested a more engaging game after playing the original route-builder prototype. The coordinating AI agent set the simultaneous-broadcast direction and assigned a separate review agent to play and assess the implemented outcome.
 
-The coordinating AI agent picked the game direction based on the project context, specified the scope and requested independent review. A separate Codex AI review role evaluated the implemented project and independently reproduced gameplay and engine behavior. The development role made the source changes in response to findings. See the independent QA report for the specific evidence observed by that role.
+## Revision history
 
-## Traceable milestones
-
-| Change | Commit |
+| Stage | Git revision |
 | --- | --- |
-| Requirements and development plan | `f84622d` |
-| Pure state engine, puzzle graphs and automated checks | `d9440cf` |
-| Browser interface and playable controls | `b72689a` |
-| Self-contained build and first review snapshot | `2e87ca2` |
-| Dispatch path visibility fix after review feedback | `b774b19` |
+| Existing Packet Relay prototype with independent review | `66e48b4` |
+| Night Channels requirements and development plan | `8a5d46f` |
+| Simultaneous movement engine and solver-tuned missions | `362067a` |
+| First playable Night Channels build for independent review | `ce3b669` |
 
-No external game assets, copied code, proprietary scenarios or real station identifiers are used. Agent source changes are visible as Git diffs. The notes describe the observed development activity. Competition entry declarations belong to the eligible entrant. [Official rules](https://pwr.build/challenge/rules)
+The developer enumerated legal decision sequences to tune the opening consequences, deadlines and optimal scores. A separate Codex review role owns its independent observations. The prototype's review at `66e48b4` is historical evidence and does not validate the redesigned game.
+
+The game has no external asset dependencies. The original map artwork is drawn in code. These notes describe development activity. Competition entry declarations belong to the eligible entrant. [Official rules](https://pwr.build/challenge/rules)

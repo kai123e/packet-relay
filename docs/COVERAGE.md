@@ -1,8 +1,8 @@
 # Automated test coverage
 
-Run `npm run coverage` to reproduce the measured report. The command uses the built-in Node test runner and restricts its coverage denominator to the deterministic production engine and authored level data. Browser rendering, styling and the build script are outside this report.
+Run `npm run coverage` to reproduce this Node test-runner report for the deterministic game engine and authored mission graphs. Browser rendering, styling and the build script are outside its denominator.
 
-Measured with Node.js v24.22.3. All 10 tests passed, including one verified solution for each of the six maps.
+Measured with Node.js v24.22.3. Eight tests passed. The suite exhausts all three mission decision trees, checks that both opening actions have viable wins, and verifies optimal beat counts of 4, 5 and 7.
 
 | Production module | Lines | Branches | Functions |
 | --- | ---: | ---: | ---: |

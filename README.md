@@ -1,10 +1,10 @@
-# Packet Relay
+# Packet Relay: Night Channels
 
-A mountain relay network is coming back online. Find a route for each dispatch before the links fill up. Packet Relay is a short, original browser puzzle with six maps, no downloads beyond the game itself and no account.
+Two radio channels. Every packet moves on the same beat. Read both broadcasts, pick one and see whether the packets dock or take a detour. Three original boards build from two packets to overlapping routes and loopbacks.
 
 ## Play
 
-Open [`dist/index.html`](dist/index.html) in a current desktop or mobile browser. The file is self-contained and works offline. To run it from a local HTTP server instead:
+Open [`dist/index.html`](dist/index.html) in a current browser. The HTML file works offline without an account or downloads beyond the file itself. To run a local server instead:
 
 ```sh
 python3 -m http.server 8021 --bind 127.0.0.1 --directory dist
@@ -12,11 +12,11 @@ python3 -m http.server 8021 --bind 127.0.0.1 --directory dist
 
 Open http://127.0.0.1:8021. To use the editable source page, run the same server without `--directory dist`.
 
-Choose a dispatch on the control panel and tap a highlighted neighboring station to extend its path. A normal link carries one dispatch, and a double link can carry two. Connections are shared in both directions. You can use Undo, Clear route or Reset level freely. Transmit when all routes reach their marked goals. On a keyboard, Tab reaches every control, Enter activates it and arrow keys move between stations while a station is focused. A hint is available on each map.
+Broadcast **Amber** or **Cyan** using its control or the A/C keys. Every undelivered packet follows the chosen channel's outgoing arrow if there is one. Packets that reach their own destination stay put. When a matching link is unavailable, that packet holds while the beat still counts. Deliver all packets within the mission's beat budget. Select Restart or press R for an immediate replay. The mission tabs let you jump between all three boards.
 
 ## Build and test
 
-Node.js 22.5 or newer is required for development commands. There is no dependency installation.
+Node.js 22.5 or newer is required for these commands. There is no dependency installation.
 
 ```sh
 node scripts/build.mjs
@@ -24,17 +24,13 @@ node --test
 npm run coverage
 ```
 
-The build bundles the authored HTML, CSS, level data and engine into `dist/index.html`. The test suite validates a solution for every map and checks budget, crossing, reservation, capacity and route editing. The measured coverage scope and result are in [the coverage report](docs/COVERAGE.md).
+The build inlines the authored HTML, CSS, board data and game modules. The tests exhaust each mission's finite decision tree, verify the fastest clear and check that both opening broadcasts have winning continuations. The [coverage report](docs/COVERAGE.md) identifies the measured source files.
 
 ## Development evidence
 
 - [Product requirements](docs/PRD.md)
 - [Development plan](docs/DEVELOPMENT-PLAN.md)
-- [AI development notes](docs/AI-DEVELOPMENT.md)
+- [AI development record](docs/AI-DEVELOPMENT.md)
 - [Known limitations](docs/LIMITATIONS.md)
 
-The Git history starts with requirements and follows the engine, authored maps, browser UI, build and review fixes.
-
-## What it models
-
-Stations, dispatches and geography are fictional. The capacity puzzle is an abstraction inspired by packet radio. The game does not interact with radio equipment, transmit packets or execute operating-system commands.
+Night Channels preserves the original Packet Relay prototype in Git but replaces its path-drawing mechanic. Its maps, packets and rules are fictional. It does not interact with radio equipment or send network messages.
