@@ -1,25 +1,22 @@
-# Packet Relay product requirements
+# Signal Shift product requirements
 
-Packet Relay is a browser puzzle about delivering messages across a fictional mountain relay network. A session takes about 10 minutes. It needs no real radio equipment or specialist knowledge.
+Signal Shift is a turn-based browser puzzle. Two radio broadcasts send every undelivered packet along the corresponding outgoing link on its current relay, or make it hold when there is no such link. Every packet moves on the same beat. Reaching its own target parks a packet for the rest of the mission.
 
 ## Player loop
 
-Choose a dispatch and tap connected stations to draw its route. A route has a maximum number of hops. Each path consumes one slot on every link it uses. Standard links have one slot, while reinforced links have two. Multiple dispatches can share a station. The player can edit routes in any order, free a link with Undo or Clear, then transmit once all dispatches reach their destinations. Successful transmission reveals the next level.
+1. See the results of both available broadcasts before choosing.
+2. Broadcast Amber or Cyan using touch, mouse, or the keyboard.
+3. Watch the packets move and see which docked, held or took a detour.
+4. Land all the packets within the beat budget. Replay immediately for a better score or try the next board.
 
 ## Acceptance criteria
 
-- Six authored levels begin with one packet and build up to three competing for the same links.
-- A first-time player can discover the source, destination and immediate valid choices on the first screen.
-- The board and packet controls work with touch, mouse or keyboard. Each status is readable without distinguishing color.
-- The route engine cannot exceed link capacity or a dispatch's hop budget, enter a nonadjacent station, revisit a station or transmit an incomplete batch.
-- Changes never trap the player. A single route can be cleared and a level can be reset.
-- A local playable build runs offline without an account, service, dependencies, fees, real network access or device permissions.
-- Test and coverage reports can be regenerated locally. One verified solution exists for every authored level.
+- The first screen is already playable. The opening choices produce different, visible positions and have viable winning continuations.
+- Three authored missions increase in difficulty and admit more than one winning sequence.
+- The board displays directed links and distinguishes channels and packets by text plus shape or pattern.
+- Both next-beat forecasts are readable alongside the corresponding controls.
+- End states state the outcome clearly and provide a one-action restart. Best repeat scores use beat count, without a wall-clock timer.
+- The game is playable offline from one HTML file, with no sign-in, external assets, dependencies or network activity.
+- Tests cover the transition engine and exhaustively enumerate each authored board within its deadline.
 
-## Scope
-
-Levels, call signs, geography and game mechanics are fictional. The game does not communicate over RF, model actual protocols, send messages or collect analytical data. A simple browser-local record of unlocked levels is sufficient. There is no multiplayer or globally shared leaderboard.
-
-## Competition fit
-
-PWR Global Build Challenge Season 1 evaluates gameplay, originality, polish and technical execution. This project is built by an AI development agent and submitted for a separate AI agent to independently evaluate the implemented build. The project records the resulting evidence without claiming approval or participation by a named entrant. [Official rules](https://pwr.build/challenge/rules)
+The game's terrain, stations and packet rules are fictional. The radio motif is an abstraction, with no RF communication or operating-system control.

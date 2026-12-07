@@ -1,7 +1,7 @@
-# Packet Relay development plan
+# Signal Shift development plan
 
-1. Commit product rules, constraints and acceptance criteria before implementing production code.
-2. Define a pure state engine and authored level graph data. Test adjacency, editing, oversubscription, completion and a distinct change in difficulty between stages. Add a fixture solution for each level.
-3. Build the map and the dispatch panel from the same engine state. Make station and action controls reachable by keyboard. Communicate route ownership with dispatch IDs, color and station text.
-4. Polish feedback, onboarding, mobile and reduced-motion layout. Produce a single-file offline build with a repeatable Node command and no install step.
-5. Run tests, regenerate coverage and validate build output. Freeze a Git revision for a separate AI reviewer to play and review. Record findings and re-verify any fixes.
+1. Preserve the original Packet Relay revision and create a new gameplay branch.
+2. Author an immutable simultaneous-movement engine and three directed relay graphs. Enumerate win sequences to tune deadlines, compare both opening choices, and prove the later puzzles are deeper.
+3. Build a playable night-radio instrument. Expose channel direction, arriving packet motion and both actions' immediate forecasts. Keep action controls and board usable at narrow viewports.
+4. Add replay scoring, reduced motion and direct keyboard controls. Produce a deterministic offline build and run unit tests, coverage and rebuild checks.
+5. Freeze a playable revision for independent preview. Record review against that revision, address any playability issues, and repeat.
