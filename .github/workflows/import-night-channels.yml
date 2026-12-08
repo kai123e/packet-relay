@@ -1,0 +1,31 @@
+name: Import verified Night Channels history
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-night-channels.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  import-history:
+    if: github.repository == 'kai123e/packet-relay' && github.run_number == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Restore and publish the verified Git bundle
+        run: |
+          set -euo pipefail
+          release_dir="$(mktemp -d)"
+          repo_url="https://github.com/${GITHUB_REPOSITORY}.git"
+          gh auth setup-git
+          git clone --quiet --no-tags --depth 1 --branch main "$repo_url" "$release_dir/staging"
+          test "$(git -C "$release_dir/staging" rev-parse HEAD)" = "$GITHUB_SHA"
+          base64 --decode "$release_dir/staging/Night-Channels.bundle.b64" > "$release_dir/Night-Channels.bundle"
+          git clone --quiet --branch signal-shift "$release_dir/Night-Channels.bundle" "$release_dir/entry"
+          test "$(git -C "$release_dir/entry" rev-parse HEAD)" = "ec31a9f56703873ba56981dfe2cd7983d6af1d86"
+          test "$(git -C "$release_dir/entry" rev-list --count HEAD)" = 18
+          git -C "$release_dir/entry" push "$repo_url" HEAD:refs/heads/entry
